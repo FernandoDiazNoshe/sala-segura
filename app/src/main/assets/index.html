@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sala Segura</title>
+<style>
+:root{
+  --fondo:#eef0f3; --tarjeta:#ffffff; --texto:#15181d; --suave:#5a6270; --tenue:#6b7280;
+  --borde:#dcdfe4; --fuerte:#1c1f24; --sobreFuerte:#ffffff; --realce:#f2f4f7;
+  --rojoF:#fde5e5; --rojoT:#9a2020; --rojoB:#e8a0a0;
+  --amaF:#fdf0d2; --amaT:#6e5000; --amaB:#e3c879;
+  --verF:#e2f5e6; --verT:#156b2c; --verB:#9ad3a8;
+  --grisF:#edeef1; --grisT:#565d68; --grisB:#c9cdd4;
+}
+html[data-tema="oscuro"]{
+  --fondo:#101216; --tarjeta:#191c22; --texto:#e9ebee; --suave:#9aa2ad; --tenue:#8d95a1;
+  --borde:#2a2e36; --fuerte:#e9ebee; --sobreFuerte:#15181d; --realce:#22262e;
+  --rojoF:#3b1b1b; --rojoT:#ffa7a7; --rojoB:#7a3a3a;
+  --amaF:#362c10; --amaT:#f3cd7d; --amaB:#6e5c2a;
+  --verF:#14301f; --verT:#8edba6; --verB:#2f6341;
+  --grisF:#23272e; --grisT:#9aa2ad; --grisB:#3a3f48;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--fondo);color:var(--texto);
+  font:17px/1.45 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+.env{max-width:620px;margin:0 auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+h1{font-size:21px;margin:0 0 6px;font-weight:600}
+h2{font-size:16px;margin:0 0 10px;font-weight:600;color:var(--suave)}
+p{margin:6px 0}
+small{color:var(--suave)}
+.t{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:16px;margin-bottom:12px}
+button{font:inherit;color:var(--texto);background:var(--tarjeta);border:1px solid var(--borde);
+  border-radius:12px;padding:13px 15px;min-height:48px;cursor:pointer}
+button:active{background:var(--realce)}
+button:disabled{background:var(--realce);color:var(--tenue);border-color:var(--borde);font-weight:400}
+.pri{background:var(--fuerte);color:var(--sobreFuerte);border-color:var(--fuerte);font-weight:500}
+.an{width:100%;margin:5px 0}
+.pl{border:0;background:none;color:var(--suave);padding:8px 2px;min-height:40px;font-size:15px}
+.peligro{color:var(--rojoT)}
+input,select{font:inherit;color:var(--texto);background:var(--tarjeta);border:1px solid var(--borde);
+  border-radius:12px;padding:12px;width:100%;min-height:48px}
+input::placeholder{color:var(--tenue);opacity:1}
+input[type=file]{padding:10px;font-size:15px}
+.fila{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.reloj{font:600 30px/1 ui-monospace,monospace;letter-spacing:1px;text-align:right}
+.codigo{font:700 30px/1.1 ui-monospace,monospace;letter-spacing:6px;text-align:center;margin:12px 0}
+#qr{display:flex;justify-content:center;margin:10px 0}
+#qr img,#qr canvas,#qr table{width:210px;height:210px;background:#fff;padding:8px;border-radius:10px}
+
+.cuenta{display:flex;gap:7px;margin:12px 0}
+.cuenta div{flex:1;border-radius:12px;padding:9px 6px;text-align:center}
+.cuenta b{display:block;font-size:21px;font-weight:600}
+.cuenta span{font-size:11.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--borde);
+  background:var(--tarjeta);color:var(--suave);min-height:0}
+.chip.sel{background:var(--fuerte);color:var(--sobreFuerte);border-color:var(--fuerte)}
+
+.lin{display:flex;align-items:center;gap:11px;padding:11px 2px;border-top:1px solid var(--borde)}
+.ini{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:14px;font-weight:600;border:1px solid transparent}
+.med{flex:1;min-width:0}
+.nom{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.por{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr{font:12px ui-monospace,monospace;color:var(--tenue);flex:none}
+.lin button{padding:7px 11px;min-height:0;font-size:13.5px;flex:none;border-radius:9px}
+
+.er{color:var(--rojoT);font-size:14.5px;margin:6px 0}
+.rojo{background:var(--rojoF);color:var(--rojoT)}
+.rojo .ini{border-color:var(--rojoB)}
+.amarillo{background:var(--amaF);color:var(--amaT)}
+.amarillo .ini{border-color:var(--amaB)}
+.verde{background:var(--verF);color:var(--verT)}
+.verde .ini{border-color:var(--verB)}
+.gris{background:var(--grisF);color:var(--grisT)}
+.gris .ini{border-color:var(--grisB)}
+.sello{font-size:46px;text-align:center;margin:10px 0}
+.centro{text-align:center}
+.lat{animation:lat .5s ease}
+@keyframes lat{0%{transform:scale(1)}30%{transform:scale(1.02)}100%{transform:scale(1)}}
+.est{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;margin:7px 0;font-size:15px}
+</style>
+</head>
+<body>
+<div class="env" id="app"><div class="t"><p>Cargando…</p></div></div>
+
+<script src="qrcode.min.js"></script>
+<script>
+/* ---------- puente con Java ---------- */
+var N = window.Nativo || null;
+function leerAjuste(k, porDefecto){
+  try { var v = N && N.leer(k); return (v === null || v === undefined || v === '') ? porDefecto : v; }
+  catch(e){ return porDefecto; }
+}
+function guardarAjuste(k, v){ try { if (N) N.guardar(k, v); } catch(e){} }
+
+/* ---------- base de datos por internet ---------- */
+var pendientes = {}, secuencia = 0;
+window.nativoRespuesta = function(id, codigo, texto){
+  var p = pendientes[id]; if (!p) return; delete pendientes[id];
+  if (codigo >= 200 && codigo < 300) {
+    var v = null;
+    try { v = texto ? JSON.parse(texto) : null; } catch(e){ v = null; }
+    p.ok(v);
+  } else p.mal(new Error('respuesta ' + codigo));
+};
+function pedir(metodo, camino, cuerpo){
+  return new Promise(function(ok, mal){
+    var base = leerAjuste('url','');
+    if (!base) return mal(new Error('sin dirección'));
+    var id = ++secuencia;
+    pendientes[id] = { ok:ok, mal:mal };
+    setTimeout(function(){ if (pendientes[id]) { delete pendientes[id]; mal(new Error('tiempo agotado')); } }, 12000);
+    try { N.pedir(id, metodo, base.replace(/\/+$/,'') + '/' + camino + '.json', cuerpo ? JSON.stringify(cuerpo) : ''); }
+    catch(e){ delete pendientes[id]; mal(e); }
+  });
+}
+
+/* ---------- estado ---------- */
+var app = document.getElementById('app');
+var yo = '', rol = null, sala = null, salaDoc = null;
+var alumnos = [], miFicha = null, unido = false;
+var filtro = 'todos', busca = '', fichaDe = null;
+var conectado = true, ultimaAlerta = '';
+var audifonos = false, llamada = false;
+var relojes = [], qrNodo = null, qrDe = '', confirmaSalir = false;
+
+function $(i){ return document.getElementById(i); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function hhmm(ms){
+  if (!ms) return '';
+  var d = new Date(ms);
+  return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+}
+function iniciales(n){
+  var p = String(n||'').trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return '?';
+  return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase();
+}
+function codigoNuevo(){
+  var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+  for (var i = 0; i < 6; i++) s += a[Math.floor(Math.random()*a.length)];
+  return s;
+}
+
+/* ---------- tema ---------- */
+function aplicarTema(){
+  var t = leerAjuste('tema','auto');
+  var oscuro = (t === 'oscuro') ||
+    (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-tema', oscuro ? 'oscuro' : 'claro');
+  document.documentElement.style.colorScheme = oscuro ? 'dark' : 'light';
+}
+if (window.matchMedia) {
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicarTema); } catch(e){}
+}
+
+/* ---------- seguimiento de la sala ---------- */
+function pararRelojes(){ relojes.forEach(clearInterval); relojes = []; }
+
+function mirarSala(code){
+  pararRelojes();
+  sala = code;
+  function leerSala(){
+    pedir('GET', 'salas/' + code).then(function(v){
+      conectado = true; salaDoc = v; pintar();
+    }, function(){ conectado = false; pintar(); });
+  }
+  function leerAlumnos(){
+    pedir('GET', 'salas/' + code + '/alumnos').then(function(v){
+      conectado = true;
+      alumnos = [];
+      if (v && typeof v === 'object') {
+        Object.keys(v).forEach(function(k){
+          var a = v[k] || {}; a.id = k; alumnos.push(a);
+        });
+      }
+      var mia = null;
+      for (var i = 0; i < alumnos.length; i++) if (alumnos[i].id === yo) mia = alumnos[i];
+      if (mia) miFicha = mia;
+      else if (!unido) miFicha = null;
+      avisarAlProfesor();
+      pintar();
+    }, function(){ conectado = false; pintar(); });
+  }
+  leerSala(); leerAlumnos();
+  relojes.push(setInterval(leerSala, 4000));
+  relojes.push(setInterval(leerAlumnos, 2500));
+  relojes.push(setInterval(pintar, 1000));
+}
+
+/* ---------- colores ---------- */
+function enAlerta(a){
+  // El servicio sigue enviando su propia alerta en cada latido. El profesor la da por
+  // vista guardando la hora de esa alerta, y una alerta nueva (hora mayor) vuelve a sonar.
+  return !!a.rojo && (a.hora || 0) > (a.visto || 0);
+}
+function estado(a){
+  if (a.liberado) return 'gris';
+  if (enAlerta(a)) return 'rojo';
+  if (Date.now() - (a.latido || 0) > 30000) return 'amarillo';
+  return 'verde';
+}
+function porque(a){
+  if (a.liberado) return a.termino ? 'Entregó' : 'Liberado';
+  if (enAlerta(a)) return a.motivo || 'alerta';
+  if (estado(a) === 'amarillo') return 'Sin señal';
+  return a.termino ? 'Terminó, falta confirmar' : 'Todo bien';
+}
+function ordenados(){
+  var peso = { rojo:0, amarillo:1, verde:2, gris:3 };
+  return alumnos.slice().sort(function(x, y){
+    var d = peso[estado(x)] - peso[estado(y)];
+    if (d) return d;
+    return String(x.nombre||'').localeCompare(String(y.nombre||''), 'es', {sensitivity:'base'});
+  });
+}
+function avisarAlProfesor(){
+  if (rol !== 'profesor') return;
+  var rojos = alumnos.filter(function(a){ return estado(a) === 'rojo'; });
+  var clave = rojos.map(function(a){ return a.id + a.motivo + a.hora; }).sort().join('|');
+  if (clave === ultimaAlerta) return;
+  var hayNuevo = rojos.length && clave.length > ultimaAlerta.length;
+  ultimaAlerta = clave;
+  if (hayNuevo) {
+    try { if (N) N.vibrar(420); } catch(e){}
+    app.classList.remove('lat'); void app.offsetWidth; app.classList.add('lat');
+  }
+}
+
+/* ---------- cronómetro ---------- */
+function restante(){
+  if (!salaDoc || !salaDoc.inicio || !salaDoc.duracion) return null;
+  return Math.max(0, salaDoc.inicio + salaDoc.duracion * 60000 - Date.now());
+}
+function comoReloj(ms){
+  var s = Math.floor(ms/1000), m = Math.floor(s/60);
+  return m + ':' + ('0' + (s % 60)).slice(-2);
+}
+
+/* ---------- acciones del profesor ---------- */
+function crearSala(){
+  var code = codigoNuevo();
+  rol = 'profesor'; qrDe = ''; qrNodo = null;
+  guardarAjuste('rol','profesor'); guardarAjuste('sala', code);
+  pedir('PUT', 'salas/' + code, { estado:'espera', creada:Date.now(), duracion:90, nombres:[] })
+    .then(function(){ mirarSala(code); }, function(){ conectado = false; pintar(); });
+}
+function iniciarExamen(){
+  var e = $('campoDuracion');
+  var min = e ? Math.max(1, Math.min(600, parseInt(e.value, 10) || 90)) : 90;
+  pedir('PATCH', 'salas/' + sala, { estado:'curso', inicio:Date.now(), duracion:min });
+  if (salaDoc) { salaDoc.estado = 'curso'; salaDoc.inicio = Date.now(); salaDoc.duracion = min; pintar(); }
+}
+function terminarTodos(){
+  pedir('PATCH', 'salas/' + sala, { estado:'fin' });
+  alumnos.forEach(function(a){
+    if (!a.liberado) pedir('PATCH', 'salas/' + sala + '/alumnos/' + a.id, { liberado:true });
+  });
+}
+function liberar(id){ pedir('PATCH', 'salas/' + sala + '/alumnos/' + id, { liberado:true }); }
+function revisado(id){
+  var a = null;
+  for (var i = 0; i < alumnos.length; i++) if (alumnos[i].id === id) a = alumnos[i];
+  var hasta = (a && a.hora) || Date.now();
+  if (a) a.visto = hasta;
+  pedir('PATCH', 'salas/' + sala + '/alumnos/' + id, { visto:hasta });
+}
+function agregarNombre(){
+  var e = $('campoAlumno'); if (!e || !salaDoc) return;
+  var n = e.value.trim(); if (!n) return;
+  var l = (salaDoc.nombres || []).slice(); l.push(n);
+  e.value = '';
+  salaDoc.nombres = l;
+  pedir('PATCH', 'salas/' + sala, { nombres:l });
+}
+function subirLista(input){
+  var f = input.files && input.files[0];
+  if (!f || !salaDoc) return;
+  f.text().then(function(t){
+    var nombres = t.split(/\r?\n/).map(function(l){ return l.split(/[,;\t]/)[0].trim(); })
+      .filter(function(n){ return n && !/^(nombre|alumno|estudiante)s?$/i.test(n); }).slice(0, 400);
+    if (nombres.length) { salaDoc.nombres = nombres; pedir('PATCH', 'salas/' + sala, { nombres:nombres }); }
+  });
+  input.value = '';
+}
+
+/* ---------- acciones del alumno ---------- */
+function entrarSala(code){
+  rol = 'alumno'; unido = false;
+  guardarAjuste('rol','alumno'); guardarAjuste('sala', code);
+  mirarSala(code);
+}
+function porCodigo(){
+  var e = $('campoCodigo'); if (!e) return;
+  var c = e.value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(c)) { $('errCodigo').textContent = 'El código tiene 6 caracteres'; return; }
+  entrarSala(c);
+}
+function empezarVigilancia(){
+  var nombre = leerAjuste('nombre','');
+  if (!nombre) return pintar();
+  unido = true;
+  miFicha = { id:yo, nombre:nombre, latido:Date.now(), rojo:false, motivo:'', termino:false, liberado:false };
+  try { N.iniciarVigilancia(leerAjuste('url',''), sala, yo, nombre); } catch(e){}
+  pintar();
+}
+function termine(){
+  if (!miFicha) return;
+  miFicha.termino = true;
+  pedir('PATCH', 'salas/' + sala + '/alumnos/' + yo, { termino:true });
+  pintar();
+}
+function emergencia(){
+  if (!miFicha) return;
+  var cambio = { rojo:true, motivo:'salió por emergencia', hora:Date.now(), liberado:true };
+  Object.assign(miFicha, cambio);
+  pedir('PATCH', 'salas/' + sala + '/alumnos/' + yo, cambio);
+  try { N.detenerVigilancia(); } catch(e){}
+  pintar();
+}
+
+/* ---------- dibujar ---------- */
+function conservar(fn){
+  var act = document.activeElement, foco = act && act.id ? act.id : null;
+  var pos = foco && act.selectionStart != null ? act.selectionStart : null;
+  var vals = {};
+  Array.prototype.forEach.call(document.querySelectorAll('input[id]'), function(e){ vals[e.id] = e.value; });
+  fn();
+  Object.keys(vals).forEach(function(id){ var e = $(id); if (e && e.value !== vals[id]) e.value = vals[id]; });
+  if (foco) { var f = $(foco); if (f) { try { f.focus(); if (pos != null) f.setSelectionRange(pos, pos); } catch(e){} } }
+}
+function pintar(){ conservar(dibujar); cuidarPantalla(); }
+
+function cuidarPantalla(){
+  // Solo el profesor. El alumno guarda el celular y el servicio sigue vigilando.
+  try { if (N) N.pantallaViva(rol === 'profesor' && !!sala); } catch(e){}
+}
+
+var verAjustes = false, verConexion = false;
+
+function dibujar(){
+  if (!leerAjuste('nombre','')) return pintarNombre();
+  if (verConexion || !leerAjuste('url','')) return pintarConexion();
+  if (verAjustes) return pintarAjustes();
+  if (fichaDe) return pintarFicha();
+  if (rol === 'profesor') return pintarProfesor();
+  if (rol === 'alumno') return pintarAlumno();
+  return pintarInicio();
+}
+
+function pintarNombre(){
+  app.innerHTML = '<div class="t"><h1>¿Cómo te llamas?</h1>'
+    + '<p><small>Se guarda en este celular y no te lo volveremos a preguntar. '
+    + 'Puedes cambiarlo en ajustes.</small></p>'
+    + '<div class="fila"><input id="campoNombre" placeholder="Nombre y apellido"></div>'
+    + '<p class="er" id="errNombre"></p>'
+    + '<button class="pri an" data-ac="guardarNombre">Guardar</button></div>';
+}
+function guardarNombre(){
+  var e = $('campoNombre'); if (!e) return;
+  var v = e.value.trim();
+  if (v.length < 3) { $('errNombre').textContent = 'Escribe tu nombre completo'; return; }
+  guardarAjuste('nombre', v);
+  pintar();
+}
+
+function pintarConexion(){
+  var hay = !!leerAjuste('url','');
+  app.innerHTML = '<div class="t">'
+    + (hay ? '<button class="pl" data-ac="cerrarConexion">← Volver</button>' : '')
+    + '<h1>Conexión</h1>'
+    + '<p><small>Pega la dirección de tu base de datos de Firebase. '
+    + 'Los dos celulares deben usar la misma.</small></p>'
+    + '<div class="fila"><input id="campoUrl" placeholder="https://tu-proyecto.firebasedatabase.app" value="'
+    + esc(leerAjuste('url','')) + '"></div>'
+    + '<p class="er" id="errUrl"></p>'
+    + '<button class="pri an" data-ac="guardarUrl">Guardar y conectar</button></div>'
+    + '<div class="t"><h2>Cómo obtenerla</h2>'
+    + '<p><small>1. Entra a console.firebase.google.com y crea un proyecto.</small></p>'
+    + '<p><small>2. Abre Realtime Database y créala en modo de prueba.</small></p>'
+    + '<p><small>3. Copia la dirección que aparece arriba de la tabla.</small></p></div>';
+}
+function guardarUrl(){
+  var e = $('campoUrl'); if (!e) return;
+  var v = e.value.trim().replace(/\/+$/, '');
+  if (!/^https:\/\/[^\s\/]+$/.test(v)) {
+    $('errUrl').textContent = 'Debe empezar por https:// y no llevar nada después del dominio';
+    return;
+  }
+  guardarAjuste('url', v);
+  verConexion = false;
+  pintar();
+}
+
+function pintarInicio(){
+  app.innerHTML = '<div class="t"><h1>Sala Segura</h1>'
+    + '<p><small>Hola, ' + esc(leerAjuste('nombre','')) + '</small></p></div>'
+    + '<div class="t"><h2>¿Qué vas a hacer?</h2>'
+    + '<button class="pri an" data-ac="crear">Crear una sala · profesor</button>'
+    + '<button class="an" data-ac="verAlumno">Entrar a una sala · alumno</button></div>'
+    + '<div class="t"><button class="pl" data-ac="ajustes">Ajustes</button></div>';
+}
+
+function pintarAjustes(){
+  var tema = leerAjuste('tema','auto');
+  function op(v, t){ return '<option value="' + v + '"' + (tema === v ? ' selected' : '') + '>' + t + '</option>'; }
+  app.innerHTML = '<div class="t"><button class="pl" data-ac="cerrarAjustes">← Volver</button><h1>Ajustes</h1></div>'
+    + '<div class="t"><h2>Tu nombre</h2>'
+    + '<div class="fila"><input id="campoNombre2" value="' + esc(leerAjuste('nombre','')) + '"></div>'
+    + '<button class="an" data-ac="cambiarNombre">Guardar nombre</button></div>'
+    + '<div class="t"><h2>Apariencia</h2>'
+    + '<div class="fila"><select id="campoTema">' + op('auto','Como el celular')
+    + op('claro','Siempre claro') + op('oscuro','Siempre oscuro') + '</select></div>'
+    + '<button class="an" data-ac="cambiarTema">Guardar apariencia</button></div>'
+    + '<div class="t"><h2>Conexión</h2>'
+    + '<p><small>' + esc(leerAjuste('url','sin configurar')) + '</small></p>'
+    + '<button class="an" data-ac="conexion">Cambiar la dirección</button></div>';
+}
+function cambiarNombre(){
+  var e = $('campoNombre2'); if (!e) return;
+  var v = e.value.trim();
+  if (v.length >= 3) { guardarAjuste('nombre', v); pintar(); }
+}
+function cambiarTema(){
+  var e = $('campoTema'); if (!e) return;
+  guardarAjuste('tema', e.value);
+  aplicarTema(); pintar();
+}
+
+function pintarProfesor(){
+  if (!sala || !salaDoc) {
+    app.innerHTML = '<div class="t"><button class="pl" data-ac="inicio">← Volver</button>'
+      + '<h1>Abriendo la sala…</h1>'
+      + (conectado ? '' : '<p class="er">Sin conexión con la base de datos.</p>'
+         + '<button class="an" data-ac="conexion">Revisar la dirección</button>') + '</div>';
+    return;
+  }
+  var enCurso = salaDoc.estado === 'curso';
+  var falta = restante();
+  var cuenta = { rojo:0, amarillo:0, verde:0, gris:0 };
+  alumnos.forEach(function(a){ cuenta[estado(a)]++; });
+
+  var dentro = {};
+  alumnos.forEach(function(a){ dentro[String(a.nombre||'').toLowerCase()] = 1; });
+  var faltan = (salaDoc.nombres || []).filter(function(n){ return !dentro[String(n).toLowerCase()]; });
+
+  var lista = ordenados().filter(function(a){
+    if (filtro === 'alertas' && estado(a) !== 'rojo') return false;
+    if (filtro === 'sin' && estado(a) !== 'amarillo') return false;
+    if (busca && String(a.nombre||'').toLowerCase().indexOf(busca.toLowerCase()) < 0) return false;
+    return true;
+  });
+
+  var h = '<div class="t"><div class="cab">'
+    + '<div><h1>Sala Segura</h1><small>' + alumnos.length + ' dentro'
+    + (enCurso ? '' : ' · sin iniciar') + (conectado ? '' : ' · sin conexión') + '</small></div>'
+    + '<div class="reloj">' + (falta !== null ? comoReloj(falta) : '--:--')
+    + '<div style="font-size:11px;font-weight:400;color:var(--suave)">'
+    + (falta === 0 ? 'tiempo cumplido' : 'restantes') + '</div></div></div>'
+    + '<div class="codigo">' + esc(sala) + '</div><div id="qr"></div>'
+    + '<p class="centro"><small>El alumno apunta la cámara al QR, o escribe el código.</small></p></div>';
+
+  h += '<div class="t"><div class="cuenta">'
+    + '<div class="rojo"><b>' + cuenta.rojo + '</b><span>Alerta</span></div>'
+    + '<div class="amarillo"><b>' + cuenta.amarillo + '</b><span>Sin señal</span></div>'
+    + '<div class="verde"><b>' + cuenta.verde + '</b><span>Bien</span></div>'
+    + '<div class="gris"><b>' + cuenta.gris + '</b><span>Salieron</span></div></div>';
+  if (!enCurso) {
+    h += '<div class="fila"><span style="font-size:15px">Duración</span>'
+      + '<input id="campoDuracion" type="number" min="1" max="600" value="' + (salaDoc.duracion || 90)
+      + '" style="width:96px"><span style="font-size:15px">minutos</span></div>';
+  }
+  h += '<button class="pri an" data-ac="iniciar"' + (enCurso ? ' disabled' : '') + '>'
+    + (enCurso ? 'Examen en curso' : 'Iniciar examen') + '</button>'
+    + '<button class="an" data-ac="terminar">Terminar para todos</button></div>';
+
+  h += '<div class="t"><h2>Alumnos</h2>'
+    + '<div class="chips">'
+    + '<button class="chip' + (filtro === 'todos' ? ' sel' : '') + '" data-ac="filtro" data-id="todos">Todos</button>'
+    + '<button class="chip' + (filtro === 'alertas' ? ' sel' : '') + '" data-ac="filtro" data-id="alertas">Alertas</button>'
+    + '<button class="chip' + (filtro === 'sin' ? ' sel' : '') + '" data-ac="filtro" data-id="sin">Sin señal</button>'
+    + '</div>'
+    + '<div class="fila"><input id="campoBusca" placeholder="Buscar por nombre" value="' + esc(busca) + '"></div>';
+
+  if (!lista.length) {
+    h += '<p><small>' + (alumnos.length ? 'Nadie en este filtro.' : 'Nadie ha escaneado todavía.') + '</small></p>';
+  }
+  lista.forEach(function(a, i){
+    var e = estado(a);
+    var tono = e === 'rojo' ? 'var(--rojoT)' : e === 'amarillo' ? 'var(--amaT)'
+             : e === 'gris' ? 'var(--grisT)' : 'var(--suave)';
+    var acc = (e === 'rojo') ? '<button data-ac="revisado" data-id="' + esc(a.id) + '">Revisado</button>'
+            : (a.liberado ? '' : '<button data-ac="liberar" data-id="' + esc(a.id) + '">Liberar</button>');
+    h += '<div class="lin"' + (i === 0 ? ' style="border-top:0"' : '') + '>'
+      + '<div class="ini ' + e + '" data-ac="ficha" data-id="' + esc(a.id) + '">' + esc(iniciales(a.nombre)) + '</div>'
+      + '<div class="med" data-ac="ficha" data-id="' + esc(a.id) + '">'
+      + '<div class="nom">' + esc(a.nombre) + '</div>'
+      + '<div class="por" style="color:' + tono + '">' + esc(porque(a)) + '</div></div>'
+      + '<div class="hr">' + (enAlerta(a) && a.hora ? hhmm(a.hora) : '') + '</div>'
+      + acc + '</div>';
+  });
+  if (faltan.length) {
+    h += '<p style="margin-top:12px"><small>Faltan ' + faltan.length + ': ' + esc(faltan.join(', ')) + '</small></p>';
+  }
+  h += '</div>';
+
+  h += '<div class="t"><h2>Lista del curso</h2>'
+    + '<div class="fila"><input type="file" id="archivoLista" accept=".txt,.csv"></div>'
+    + '<p><small>Un nombre por línea, en .txt o .csv.</small></p>'
+    + '<div class="fila"><input id="campoAlumno" placeholder="Añadir un alumno"></div>'
+    + '<button class="an" data-ac="agregar">Añadir</button></div>'
+    + '<div class="t"><button class="pl' + (confirmaSalir ? ' peligro' : '') + '" data-ac="salirSala">'
+    + (confirmaSalir ? 'Toca otra vez para salir' : 'Salir de la sala') + '</button></div>';
+
+  app.innerHTML = h;
+  dibujarQr();
+}
+
+function dibujarQr(){
+  var caja = $('qr'); if (!caja) return;
+  if (qrNodo && qrDe === sala) { caja.appendChild(qrNodo); return; }
+  if (!window.QRCode) { caja.innerHTML = '<small>Usa el código de arriba.</small>'; return; }
+  var tmp = document.createElement('div');
+  try {
+    new QRCode(tmp, { text:'salasegura://s/' + sala, width:210, height:210, correctLevel:QRCode.CorrectLevel.M });
+    qrNodo = tmp; qrDe = sala; caja.appendChild(tmp);
+  } catch(e){ caja.innerHTML = '<small>Usa el código de arriba.</small>'; }
+}
+
+function pintarFicha(){
+  var a = null;
+  for (var i = 0; i < alumnos.length; i++) if (alumnos[i].id === fichaDe) a = alumnos[i];
+  if (!a) { fichaDe = null; return pintarProfesor(); }
+  var e = estado(a);
+  var h = '<div class="t"><button class="pl" data-ac="cerrarFicha">← Volver</button>'
+    + '<div class="fila"><div class="ini ' + e + '" style="width:46px;height:46px;font-size:16px">'
+    + esc(iniciales(a.nombre)) + '</div><div><h1 style="margin:0">' + esc(a.nombre) + '</h1>'
+    + '<small>' + esc(porque(a)) + '</small></div></div></div>';
+
+  h += '<div class="t"><h2>Ahora mismo</h2>'
+    + '<div class="est ' + (a.audifonos ? 'rojo' : 'verde') + '"><b>Audífonos</b>'
+    + '<span style="margin-left:auto">' + (a.audifonos ? 'conectados' : 'ninguno') + '</span></div>'
+    + '<div class="est ' + (a.llamada ? 'rojo' : 'verde') + '"><b>Llamada</b>'
+    + '<span style="margin-left:auto">' + (a.llamada ? 'en curso' : 'sin llamada') + '</span></div>'
+    + '<div class="est ' + (e === 'amarillo' ? 'amarillo' : 'verde') + '"><b>Señal</b>'
+    + '<span style="margin-left:auto">' + (e === 'amarillo' ? 'perdida' : 'al día') + '</span></div></div>';
+
+  var ev = Array.isArray(a.eventos) ? a.eventos.slice().reverse() : [];
+  h += '<div class="t"><h2>Lo que pasó</h2>';
+  if (!ev.length) h += '<p><small>Sin alertas.</small></p>';
+  ev.forEach(function(x, i){
+    h += '<div class="lin"' + (i === 0 ? ' style="border-top:0"' : '') + '>'
+      + '<div class="med"><div class="nom" style="font-size:15px">' + esc(x.m) + '</div></div>'
+      + '<div class="hr">' + hhmm(x.t) + '</div></div>';
+  });
+  h += '</div><div class="t">'
+    + (enAlerta(a) ? '<button class="an" data-ac="revisado" data-id="' + esc(a.id) + '">Marcar como revisado</button>' : '')
+    + (a.liberado ? '' : '<button class="an" data-ac="liberar" data-id="' + esc(a.id) + '">Liberar su celular</button>')
+    + '</div>';
+  app.innerHTML = h;
+}
+
+function pintarAlumno(){
+  if (!sala) {
+    app.innerHTML = '<div class="t"><button class="pl" data-ac="inicio">← Volver</button>'
+      + '<h1>Entrar a la sala</h1>'
+      + '<div class="fila"><input id="campoCodigo" placeholder="Código de 6 caracteres" autocapitalize="characters"></div>'
+      + '<p class="er" id="errCodigo"></p>'
+      + '<button class="pri an" data-ac="porCodigo">Entrar</button></div>';
+    return;
+  }
+  if (!unido && !miFicha) {
+    app.innerHTML = '<div class="t"><button class="pl" data-ac="otraSala">← Otra sala</button>'
+      + '<h1>Sala ' + esc(sala) + '</h1>'
+      + '<p>Entrarás como <b>' + esc(leerAjuste('nombre','')) + '</b>.</p>'
+      + '<p><small>Tu celular quedará vigilado hasta que el profesor te libere. '
+      + 'Puedes guardarlo en el bolsillo con la pantalla apagada.</small></p>'
+      + '<button class="pri an" data-ac="empezar">Entrar a la sala</button></div>';
+    return;
+  }
+  if (miFicha && miFicha.liberado) {
+    app.innerHTML = '<div class="t centro"><div class="sello">✓</div>'
+      + '<h1>Celular liberado</h1><p><small>' + esc(miFicha.nombre || '') + '</small></p>'
+      + '<button class="an" data-ac="inicio">Volver al inicio</button></div>';
+    return;
+  }
+  var falta = restante();
+  var curso = salaDoc && salaDoc.estado === 'curso';
+  var vigila = false;
+  try { vigila = N ? N.vigilando() : false; } catch(e){}
+
+  app.innerHTML = '<div class="t centro"><div class="sello">' + (curso ? '🔒' : '⏳') + '</div>'
+    + '<h1>' + (curso ? 'Prueba en curso' : 'Esperando al profesor') + '</h1>'
+    + '<p><small>' + esc(leerAjuste('nombre','')) + ' · sala ' + esc(sala) + '</small></p>'
+    + (falta !== null ? '<div class="reloj" style="text-align:center;margin-top:10px">' + comoReloj(falta)
+        + '</div><small>' + (falta === 0 ? 'tiempo cumplido' : 'tiempo restante') + '</small>' : '')
+    + '</div>'
+    + '<div class="t"><div class="est ' + (vigila ? 'verde' : 'amarillo') + '"><b>'
+    + (vigila ? 'Vigilancia activa' : 'Vigilancia iniciándose') + '</b></div>'
+    + '<p><small>Puedes apagar la pantalla y guardar el celular. Si lo desbloqueas, '
+    + 'conectas audífonos o entra una llamada, el profesor lo verá.</small></p></div>'
+    + '<div class="t"><button class="pri an" data-ac="termine"'
+    + (miFicha && miFicha.termino ? ' disabled' : '') + '>'
+    + (miFicha && miFicha.termino ? 'Esperando al profesor' : 'Terminé, entregué la prueba') + '</button>'
+    + '<button class="an" data-ac="emergencia">Emergencia: salir ahora</button></div>';
+}
+
+/* ---------- navegación ---------- */
+function irInicio(){
+  pararRelojes();
+  rol = null; sala = null; salaDoc = null; miFicha = null; alumnos = [];
+  unido = false; fichaDe = null; filtro = 'todos'; busca = '';
+  qrDe = ''; qrNodo = null; confirmaSalir = false;
+  verAjustes = false; verConexion = false;
+  guardarAjuste('rol',''); guardarAjuste('sala','');
+  pintar();
+}
+
+var acciones = {
+  guardarNombre: guardarNombre,
+  cambiarNombre: cambiarNombre,
+  cambiarTema: cambiarTema,
+  guardarUrl: guardarUrl,
+  conexion: function(){ verConexion = true; pintar(); },
+  cerrarConexion: function(){ verConexion = false; pintar(); },
+  ajustes: function(){ verAjustes = true; pintar(); },
+  cerrarAjustes: function(){ verAjustes = false; pintar(); },
+  inicio: irInicio,
+  crear: crearSala,
+  verAlumno: function(){ rol = 'alumno'; pintar(); },
+  porCodigo: porCodigo,
+  otraSala: function(){
+    pararRelojes();
+    sala = null; salaDoc = null; miFicha = null; alumnos = []; unido = false;
+    guardarAjuste('sala','');
+    pintar();
+  },
+  empezar: empezarVigilancia,
+  iniciar: iniciarExamen,
+  terminar: terminarTodos,
+  agregar: agregarNombre,
+  revisado: function(id){ revisado(id); fichaDe = null; pintar(); },
+  liberar: function(id){ liberar(id); fichaDe = null; pintar(); },
+  ficha: function(id){ if (rol === 'profesor') { fichaDe = id; pintar(); } },
+  cerrarFicha: function(){ fichaDe = null; pintar(); },
+  filtro: function(v){ filtro = v || 'todos'; pintar(); },
+  termine: termine,
+  emergencia: emergencia,
+  salirSala: function(){
+    if (!confirmaSalir) {
+      confirmaSalir = true; pintar();
+      setTimeout(function(){ if (confirmaSalir) { confirmaSalir = false; pintar(); } }, 4000);
+      return;
+    }
+    irInicio();
+  }
+};
+
+app.addEventListener('click', function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest('[data-ac]') : null;
+  if (!b || b.disabled) return;
+  var f = acciones[b.getAttribute('data-ac')];
+  if (f) f(b.getAttribute('data-id'));
+});
+app.addEventListener('change', function(ev){
+  if (ev.target && ev.target.id === 'archivoLista') subirLista(ev.target);
+});
+app.addEventListener('input', function(ev){
+  if (ev.target && ev.target.id === 'campoBusca') { busca = ev.target.value; pintar(); }
+});
+
+/* ---------- avisos de Java ---------- */
+window.nativoEstado = function(e){
+  if (!e) return;
+  audifonos = !!e.audifonos; llamada = !!e.llamada;
+  if (miFicha && !miFicha.liberado) {
+    miFicha.rojo = !!e.rojo; miFicha.motivo = e.motivo || '';
+    miFicha.audifonos = audifonos; miFicha.llamada = llamada;
+  }
+  pintar();
+};
+window.nativoDespierta = function(){ pintar(); };
+window.nativoEnlace = function(url){
+  var m = /^salasegura:\/\/s\/([A-Za-z0-9]{6})$/.exec(String(url || ''));
+  if (!m) return;
+  var c = m[1].toUpperCase();
+  if (c === sala && rol === 'alumno') return;
+  verAjustes = false; verConexion = false; fichaDe = null;
+  entrarSala(c);
+  pintar();
+};
+
+/* ---------- arranque ---------- */
+aplicarTema();
+yo = leerAjuste('id','');
+if (!yo) { yo = codigoNuevo() + codigoNuevo(); guardarAjuste('id', yo); }
+var rolGuardado = leerAjuste('rol',''), salaGuardada = leerAjuste('sala','');
+if (rolGuardado && salaGuardada && leerAjuste('url','')) {
+  rol = rolGuardado;
+  var siguiendo = false;
+  try { siguiendo = N ? N.vigilando() : false; } catch(e){}
+  if (rol === 'alumno') unido = siguiendo;
+  mirarSala(salaGuardada);
+}
+pintar();
+</script>
+</body>
+</html>
