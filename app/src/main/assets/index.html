@@ -90,6 +90,12 @@ input[type=file]{padding:10px;font-size:15px}
 <script src="qrcode.min.js"></script>
 <script>
 /* ---------- puente con Java ---------- */
+// La base de datos va fija aqui: nadie tiene que pegar una direccion.
+// Para apuntar a otro proyecto de Firebase, cambia esta linea y recompila.
+// Tambien se puede cambiar desde Ajustes en el propio celular.
+var URL_FIJA = 'https://sala-segura-195eb-default-rtdb.firebaseio.com';
+function baseUrl(){ return leerAjuste('url', URL_FIJA); }
+
 var N = window.Nativo || null;
 function leerAjuste(k, porDefecto){
   try { var v = N && N.leer(k); return (v === null || v === undefined || v === '') ? porDefecto : v; }
@@ -109,7 +115,7 @@ window.nativoRespuesta = function(id, codigo, texto){
 };
 function pedir(metodo, camino, cuerpo){
   return new Promise(function(ok, mal){
-    var base = leerAjuste('url','');
+    var base = baseUrl();
     if (!base) return mal(new Error('sin dirección'));
     var id = ++secuencia;
     pendientes[id] = { ok:ok, mal:mal };
@@ -309,7 +315,7 @@ function empezarVigilancia(){
   if (!nombre) return pintar();
   unido = true;
   miFicha = { id:yo, nombre:nombre, latido:Date.now(), rojo:false, motivo:'', termino:false, liberado:false };
-  try { N.iniciarVigilancia(leerAjuste('url',''), sala, yo, nombre); } catch(e){}
+  try { N.iniciarVigilancia(baseUrl(), sala, yo, nombre); } catch(e){}
   pintar();
 }
 function termine(){
@@ -348,7 +354,7 @@ var verAjustes = false, verConexion = false;
 
 function dibujar(){
   if (!leerAjuste('nombre','')) return pintarNombre();
-  if (verConexion || !leerAjuste('url','')) return pintarConexion();
+  if (verConexion) return pintarConexion();
   if (verAjustes) return pintarAjustes();
   if (fichaDe) return pintarFicha();
   if (rol === 'profesor') return pintarProfesor();
@@ -373,14 +379,13 @@ function guardarNombre(){
 }
 
 function pintarConexion(){
-  var hay = !!leerAjuste('url','');
   app.innerHTML = '<div class="t">'
-    + (hay ? '<button class="pl" data-ac="cerrarConexion">← Volver</button>' : '')
+    + '<button class="pl" data-ac="cerrarConexion">← Volver</button>'
     + '<h1>Conexión</h1>'
-    + '<p><small>Pega la dirección de tu base de datos de Firebase. '
-    + 'Los dos celulares deben usar la misma.</small></p>'
+    + '<p><small>La app ya viene con una base de datos puesta. '
+    + 'Solo cambia esto si sabes lo que haces.</small></p>'
     + '<div class="fila"><input id="campoUrl" placeholder="https://tu-proyecto.firebasedatabase.app" value="'
-    + esc(leerAjuste('url','')) + '"></div>'
+    + esc(baseUrl()) + '"></div>'
     + '<p class="er" id="errUrl"></p>'
     + '<button class="pri an" data-ac="guardarUrl">Guardar y conectar</button></div>'
     + '<div class="t"><h2>Cómo obtenerla</h2>'
@@ -395,7 +400,7 @@ function guardarUrl(){
     $('errUrl').textContent = 'Debe empezar por https:// y no llevar nada después del dominio';
     return;
   }
-  guardarAjuste('url', v);
+  guardarAjuste('url', v === URL_FIJA ? '' : v);
   verConexion = false;
   pintar();
 }
@@ -421,7 +426,7 @@ function pintarAjustes(){
     + op('claro','Siempre claro') + op('oscuro','Siempre oscuro') + '</select></div>'
     + '<button class="an" data-ac="cambiarTema">Guardar apariencia</button></div>'
     + '<div class="t"><h2>Conexión</h2>'
-    + '<p><small>' + esc(leerAjuste('url','sin configurar')) + '</small></p>'
+    + '<p><small>' + esc(baseUrl()) + (leerAjuste('url','') ? ' (cambiada por ti)' : ' (la de fábrica)') + '</small></p>'
     + '<button class="an" data-ac="conexion">Cambiar la dirección</button></div>';
 }
 function cambiarNombre(){
@@ -703,7 +708,7 @@ aplicarTema();
 yo = leerAjuste('id','');
 if (!yo) { yo = codigoNuevo() + codigoNuevo(); guardarAjuste('id', yo); }
 var rolGuardado = leerAjuste('rol',''), salaGuardada = leerAjuste('sala','');
-if (rolGuardado && salaGuardada && leerAjuste('url','')) {
+if (rolGuardado && salaGuardada) {
   rol = rolGuardado;
   var siguiendo = false;
   try { siguiendo = N ? N.vigilando() : false; } catch(e){}
