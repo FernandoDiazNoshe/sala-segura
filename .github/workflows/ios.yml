@@ -1,0 +1,49 @@
+name: Revisar iOS
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - 'app/src/main/assets/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: macos-latest
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v4
+
+      - name: Qué Xcode hay en la máquina
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i ios || true
+
+      - name: Que el index.html esté donde el proyecto lo espera
+        run: |
+          test -f app/src/main/assets/index.html \
+            || { echo "FALTA app/src/main/assets/index.html"; exit 1; }
+          echo "index.html presente: $(wc -c < app/src/main/assets/index.html) bytes"
+
+      - name: Compilar para el simulador, sin firmar
+        run: |
+          cd ios
+          xcodebuild \
+            -project SalaSegura.xcodeproj \
+            -scheme SalaSegura \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Revisar que el index.html haya entrado a la app
+        run: |
+          app=$(find ~/Library/Developer/Xcode/DerivedData -name 'SalaSegura.app' -type d | head -1)
+          echo "app en: $app"
+          test -n "$app" || { echo "no se encontro SalaSegura.app"; exit 1; }
+          test -f "$app/assets/index.html" \
+            || { echo "la carpeta assets NO entro al paquete"; ls -R "$app"; exit 1; }
+          echo "assets/index.html dentro del paquete: ok"
