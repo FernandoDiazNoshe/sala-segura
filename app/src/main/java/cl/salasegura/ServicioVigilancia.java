@@ -56,6 +56,7 @@ public class ServicioVigilancia extends Service {
 
     private AudioManager audio;
     private PowerManager energia;
+    private PowerManager.WakeLock despierto;
     private AudioDeviceCallback escuchaAudio;
     private BroadcastReceiver escuchaPantalla;
 
@@ -97,6 +98,7 @@ public class ServicioVigilancia extends Service {
         arrancarEnPrimerPlano();
         if (!enMarcha) {
             enMarcha = true;
+            tomarDespierto();
             registrarEscuchas();
             revisarAudio(false);
             hilos.execute(new Runnable() {
@@ -129,6 +131,30 @@ public class ServicioVigilancia extends Service {
         } else {
             startForeground(AVISO, aviso);
         }
+    }
+
+    /**
+     * Con la pantalla apagada el telefono suspende la CPU y los Handler se
+     * atrasan: el latido dejaba de salir y el profesor veia "Sin señal" aunque
+     * el alumno estuviera ahi, quieto, con el celular en el bolsillo.
+     *
+     * Un servicio en primer plano NO mantiene despierto el procesador por si
+     * solo; hay que pedirlo. Se suelta al terminar la prueba.
+     */
+    private void tomarDespierto() {
+        if (energia == null || (despierto != null && despierto.isHeld())) return;
+        try {
+            despierto = energia.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "salasegura:vigilancia");
+            despierto.setReferenceCounted(false);
+            despierto.acquire(6 * 60 * 60 * 1000L);   // tope duro por si algo falla
+        } catch (Throwable ignored) {}
+    }
+
+    private void soltarDespierto() {
+        try {
+            if (despierto != null && despierto.isHeld()) despierto.release();
+        } catch (Throwable ignored) {}
+        despierto = null;
     }
 
     private void crearCanal() {
@@ -174,6 +200,23 @@ public class ServicioVigilancia extends Service {
         } else {
             registerReceiver(escuchaPantalla, f);
         }
+    }
+
+    /**
+     * El profesor marco la alerta como revisada. Volvemos a verde, y asi el
+     * proximo aviso cuenta como nuevo aunque sea por el mismo motivo.
+     *
+     * Sin esto, si el alumno salia de la app, el profesor lo revisaba y el
+     * alumno volvia a salir, marcar() se cortaba sola en el filtro de repetidos
+     * y el profesor no se enteraba nunca de la segunda vez.
+     */
+    private void revisarVisto(long visto) {
+        if (!rojo || visto <= 0 || visto < hora) return;
+        rojo = false;
+        motivo = "";
+        hora = 0;
+        empujar();
+        avisarALaPagina();
     }
 
     /** Para celulares sin bloqueo: si la pantalla sigue encendida, la esta usando. */
@@ -293,7 +336,20 @@ public class ServicioVigilancia extends Service {
                                 });
                                 return;
                             }
+                            revisarVisto(o.optLong("visto", 0));
                         } catch (Throwable ignored) {}
+                    }
+
+                    // La sala puede haber terminado sin que a este alumno le
+                    // hayan puesto "liberado": el profesor cierra desde su lista
+                    // y esa lista puede ir atrasada.
+                    Red.Respuesta rs = Red.pedir("GET",
+                            Red.ruta(base, "salas/" + sala + "/estado"), null);
+                    if (rs.bien() && rs.texto != null && rs.texto.contains("fin")) {
+                        reloj.post(new Runnable() {
+                            @Override public void run() { pararse(); }
+                        });
+                        return;
                     }
                     if (enMarcha) reloj.postDelayed(latido, LATIDO_MS);
                 }
@@ -317,6 +373,7 @@ public class ServicioVigilancia extends Service {
 
     private void pararse() {
         enMarcha = false;
+        soltarDespierto();
         avisarALaPagina();
         stopForeground(true);
         stopSelf();
@@ -325,6 +382,7 @@ public class ServicioVigilancia extends Service {
     @Override
     public void onDestroy() {
         enMarcha = false;
+        soltarDespierto();
         if (instancia == this) instancia = null;
         reloj.removeCallbacksAndMessages(null);
         try { if (escuchaAudio != null) audio.unregisterAudioDeviceCallback(escuchaAudio); } catch (Throwable ignored) {}

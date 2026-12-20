@@ -265,7 +265,7 @@ var filtro = 'todos', busca = '', fichaDe = null;
 var conectado = true, ultimaAlerta = '';
 var audifonos = false, llamada = false;
 var relojes = [], qrNodo = null, qrDe = '', confirmaSalir = false;
-var confirmaFin = false, nombreElegido = '';
+var confirmaFin = false, nombreElegido = '', yaDetuve = false;
 
 function $(i){ return document.getElementById(i); }
 function esc(s){
@@ -898,12 +898,18 @@ function pintarAlumno(){
       + '<button class="pri an" data-ac="empezar">Entrar a la sala</button></div>';
     return;
   }
-  if (miFicha && miFicha.liberado) {
+  // El profesor libera uno por uno desde su lista, y esa lista puede ir
+  // atrasada. Si la sala entera termino, el alumno queda libre igual.
+  var salaTermino = !!(salaDoc && salaDoc.estado === 'fin');
+  if ((miFicha && miFicha.liberado) || (salaTermino && (miFicha || unido))) {
+    if (!yaDetuve) { yaDetuve = true; try { if (N) N.detenerVigilancia(); } catch(e){} }
     app.innerHTML = '<div class="bar"><span class="marca"><span class="sello">' + ico('escudo')
       + '</span>Sala Segura</span></div>'
       + '<div class="t centro"><div class="aro ok">' + ico('visto') + '</div>'
       + '<h1>Celular liberado</h1>'
-      + '<p><span class="pild verde"><i></i>' + esc(miFicha.nombre || '') + '</span></p>'
+      + '<p><span class="pild verde"><i></i>'
+      + esc((miFicha && miFicha.nombre) || leerAjuste('nombre','')) + '</span></p>'
+      + (salaTermino ? '<p><small>El profesor terminó la prueba.</small></p>' : '')
       + '<button class="an" data-ac="inicio">Volver al inicio</button></div>';
     return;
   }
@@ -941,7 +947,8 @@ function irInicio(){
   pararRelojes();
   rol = null; sala = null; salaDoc = null; miFicha = null; alumnos = [];
   unido = false; fichaDe = null; filtro = 'todos'; busca = '';
-  qrDe = ''; qrNodo = null; confirmaSalir = false; confirmaFin = false; nombreElegido = '';
+  qrDe = ''; qrNodo = null; confirmaSalir = false; confirmaFin = false;
+  nombreElegido = ''; yaDetuve = false;
   verAjustes = false; verConexion = false;
   guardarAjuste('rol',''); guardarAjuste('sala','');
   pintar();
@@ -963,6 +970,7 @@ var acciones = {
   otraSala: function(){
     pararRelojes();
     sala = null; salaDoc = null; miFicha = null; alumnos = []; unido = false;
+    yaDetuve = false;
     guardarAjuste('sala','');
     pintar();
   },

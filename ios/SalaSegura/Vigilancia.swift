@@ -321,11 +321,40 @@ final class Vigilancia {
         ultimoCodigoFirebase = r.codigo
         if r.bien, !r.texto.isEmpty, r.texto != "null",
            let d = r.texto.data(using: .utf8),
-           let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any],
-           (o["liberado"] as? Bool) == true {
-            anotar("el profesor me liberó")
+           let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] {
+
+            if (o["liberado"] as? Bool) == true {
+                anotar("el profesor me liberó")
+                DispatchQueue.main.async { [weak self] in self?.parar() }
+                return
+            }
+            revisarVisto((o["visto"] as? Double) ?? 0)
+        }
+
+        // La sala puede haber terminado sin que a este alumno le hayan puesto
+        // "liberado": el profesor cierra desde su lista y esa lista puede ir
+        // atrasada.
+        let rs = Red.pedir("GET", Red.ruta(base, "salas/\(sala)/estado"), nil)
+        if rs.bien, rs.texto.contains("fin") {
+            anotar("la sala terminó")
             DispatchQueue.main.async { [weak self] in self?.parar() }
         }
+    }
+
+    /// El profesor marco la alerta como revisada. Volvemos a verde, y asi el
+    /// proximo aviso cuenta como nuevo aunque sea por el mismo motivo.
+    ///
+    /// Sin esto, si el alumno salia de la app, el profesor lo revisaba y el
+    /// alumno volvia a salir, marcar() se cortaba sola en el filtro de
+    /// repetidos y el profesor no se enteraba de la segunda vez.
+    private func revisarVisto(_ visto: Double) {
+        guard rojo, visto > 0, visto >= hora else { return }
+        rojo = false
+        motivo = ""
+        hora = 0
+        anotar("el profesor revisó la alerta · vuelvo a verde")
+        empujar()
+        avisarALaPagina()
     }
 
     // ---------- avisos a la pagina ----------
