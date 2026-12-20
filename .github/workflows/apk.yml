@@ -22,8 +22,24 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # Gradle inventa una clave de pruebas nueva en cada maquina, y Android se
+      # niega a actualizar una app si la firma cambio: habia que desinstalar
+      # antes de cada instalacion. Guardando la clave entre compilaciones, la
+      # firma deja de cambiar y el APK se instala encima del anterior.
+      - name: Reusar la clave de pruebas entre compilaciones
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: clave-de-pruebas-v1
+
       - name: Compilar
         run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Huella de la firma (para ver si cambio entre compilaciones)
+        run: |
+          keytool -list -v -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey 2>/dev/null \
+            | grep -i "SHA256:" || echo "no se pudo leer la huella"
 
       - name: Guardar el APK
         uses: actions/upload-artifact@v4
