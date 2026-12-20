@@ -1,0 +1,27 @@
+# Repuesto. Solo hace falta si Xcode se niega a abrir SalaSegura.xcodeproj.
+# En ese caso, en el Mac:
+#   brew install xcodegen && cd ios && xcodegen
+# y vuelve a abrir el proyecto.
+name: SalaSegura
+options:
+  bundleIdPrefix: cl.salasegura
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+targets:
+  SalaSegura:
+    type: application
+    platform: iOS
+    sources:
+      - path: SalaSegura
+      - path: ../app/src/main/assets
+        name: assets
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cl.salasegura.SalaSegura
+        INFOPLIST_FILE: SalaSegura/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.0"

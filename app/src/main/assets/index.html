@@ -6,86 +6,218 @@
 <title>Sala Segura</title>
 <style>
 :root{
-  --fondo:#eef0f3; --tarjeta:#ffffff; --texto:#15181d; --suave:#5a6270; --tenue:#6b7280;
-  --borde:#dcdfe4; --fuerte:#1c1f24; --sobreFuerte:#ffffff; --realce:#f2f4f7;
-  --rojoF:#fde5e5; --rojoT:#9a2020; --rojoB:#e8a0a0;
-  --amaF:#fdf0d2; --amaT:#6e5000; --amaB:#e3c879;
-  --verF:#e2f5e6; --verT:#156b2c; --verB:#9ad3a8;
-  --grisF:#edeef1; --grisT:#565d68; --grisB:#c9cdd4;
+  --fondo:#f2f4f8; --tarjeta:#ffffff; --texto:#13161d; --suave:#515968; --tenue:#6a7280;
+  --borde:#e2e5ec; --divisor:#edeff4; --realce:#f2f4f8; --realce2:#e9ecf2;
+  --acento:#2a4bd4; --acentoTxt:#ffffff; --acentoSuave:#e8eefc;
+  --panel:#191e2a; --panelTxt:#f3f5fa; --panelSuave:#9ba5b9; --panelLinea:#2b3243;
+  --rojoF:#fdecec; --rojoT:#9d1b1b; --rojoP:#d42b2b; --rojoB:#f3c4c4;
+  --amaF:#fcf2d9; --amaT:#6a4d00; --amaP:#bb8203;
+  --verF:#e4f5e9; --verT:#13682b; --verP:#1d9544;
+  --grisF:#edeff3; --grisT:#4e5664; --grisP:#8d95a3;
+  --sombra:0 1px 2px rgba(16,24,40,.05),0 2px 6px rgba(16,24,40,.05);
+  --sombraPanel:0 10px 28px rgba(16,24,40,.16);
 }
 html[data-tema="oscuro"]{
-  --fondo:#101216; --tarjeta:#191c22; --texto:#e9ebee; --suave:#9aa2ad; --tenue:#8d95a1;
-  --borde:#2a2e36; --fuerte:#e9ebee; --sobreFuerte:#15181d; --realce:#22262e;
-  --rojoF:#3b1b1b; --rojoT:#ffa7a7; --rojoB:#7a3a3a;
-  --amaF:#362c10; --amaT:#f3cd7d; --amaB:#6e5c2a;
-  --verF:#14301f; --verT:#8edba6; --verB:#2f6341;
-  --grisF:#23272e; --grisT:#9aa2ad; --grisB:#3a3f48;
+  --fondo:#0b0d12; --tarjeta:#151922; --texto:#e8ebf1; --suave:#98a1af; --tenue:#8a93a1;
+  --borde:#252b36; --divisor:#1e232d; --realce:#1d222c; --realce2:#262c38;
+  --acento:#6a8cff; --acentoTxt:#0a0d14; --acentoSuave:#1a2238;
+  --panel:#1b2130; --panelTxt:#eef1f7; --panelSuave:#9aa4b8; --panelLinea:#2d354a;
+  --rojoF:#38191a; --rojoT:#ffb1b1; --rojoP:#e95252; --rojoB:#5e2a2b;
+  --amaF:#332a11; --amaT:#f3cf86; --amaP:#cf9a22;
+  --verF:#11301f; --verT:#8bdda4; --verP:#2fab5d;
+  --grisF:#1f242e; --grisT:#99a2b0; --grisP:#59616f;
+  --sombra:0 1px 2px rgba(0,0,0,.35);
+  --sombraPanel:0 10px 28px rgba(0,0,0,.45); --panelBorde:#2b3346;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--fondo);color:var(--texto);
-  font:17px/1.45 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
-.env{max-width:620px;margin:0 auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
-h1{font-size:21px;margin:0 0 6px;font-weight:600}
-h2{font-size:16px;margin:0 0 10px;font-weight:600;color:var(--suave)}
-p{margin:6px 0}
-small{color:var(--suave)}
-.t{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:16px;margin-bottom:12px}
+  font:16.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.env{max-width:620px;margin:0 auto;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
+
+/* ---------- barra superior ---------- */
+.bar{display:flex;align-items:center;gap:10px;min-height:56px;
+  padding:calc(10px + env(safe-area-inset-top)) 2px 10px}
+.marca{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.sello{width:28px;height:28px;flex:none;border-radius:9px;background:var(--acento);
+  color:var(--acentoTxt);display:flex;align-items:center;justify-content:center}
+.sello svg{width:17px;height:17px}
+.hueco{flex:1}
+.ic{width:20px;height:20px;flex:none;display:block}
+
+/* ---------- texto ---------- */
+h1{font-size:22px;line-height:1.25;margin:0 0 6px;font-weight:650;letter-spacing:-.015em}
+h2{font-size:12.5px;margin:0 0 12px;font-weight:650;color:var(--tenue);
+  text-transform:uppercase;letter-spacing:.07em}
+p{margin:7px 0}
+small{color:var(--suave);font-size:14px;line-height:1.5}
+.et{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--tenue)}
+
+/* ---------- tarjetas ---------- */
+.t{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;
+  padding:17px;margin-bottom:12px;box-shadow:var(--sombra)}
+.t.ceroP{padding:17px 13px}
+
+/* ---------- botones ---------- */
 button{font:inherit;color:var(--texto);background:var(--tarjeta);border:1px solid var(--borde);
-  border-radius:12px;padding:13px 15px;min-height:48px;cursor:pointer}
-button:active{background:var(--realce)}
-button:disabled{background:var(--realce);color:var(--tenue);border-color:var(--borde);font-weight:400}
-.pri{background:var(--fuerte);color:var(--sobreFuerte);border-color:var(--fuerte);font-weight:500}
-.an{width:100%;margin:5px 0}
-.pl{border:0;background:none;color:var(--suave);padding:8px 2px;min-height:40px;font-size:15px}
-.peligro{color:var(--rojoT)}
+  border-radius:13px;padding:13px 16px;min-height:50px;cursor:pointer;font-weight:500;
+  transition:transform .08s ease,background .12s ease}
+button:active{transform:scale(.985);background:var(--realce)}
+button:disabled{background:var(--realce);color:var(--suave);border-color:transparent;
+  font-weight:500;transform:none}
+.pri{background:var(--acento);color:var(--acentoTxt);border-color:transparent;font-weight:600}
+.pri:active{background:var(--acento);filter:brightness(1.08)}
+.an{width:100%;margin:5px 0;display:flex;align-items:center;justify-content:center;gap:9px}
+.pl{border:0;background:none;color:var(--suave);padding:9px 4px;min-height:44px;font-size:15px;
+  display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.pl:active{background:none;color:var(--texto)}
+.peligro{color:var(--rojoT);font-weight:600}
+.aviso{color:var(--rojoT);border-color:var(--rojoB);background:var(--rojoF);font-weight:600}
+.aviso:active{background:var(--rojoF)}
+.mini{padding:8px 13px;min-height:0;font-size:13.5px;border-radius:10px;flex:none;font-weight:600}
+
+/* opciones grandes del inicio */
+.opcion{width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+  padding:15px;margin:8px 0;min-height:68px;border-radius:15px}
+.opIco{width:42px;height:42px;flex:none;border-radius:12px;background:var(--acentoSuave);
+  color:var(--acento);display:flex;align-items:center;justify-content:center}
+.opIco svg{width:21px;height:21px}
+.opTxt{flex:1;min-width:0}
+.opTxt b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.opTxt span{display:block;font-size:13.5px;color:var(--suave);font-weight:400;margin-top:1px}
+.opcion .fle{width:18px;height:18px;flex:none;color:var(--tenue)}
+
+/* ---------- campos ---------- */
 input,select{font:inherit;color:var(--texto);background:var(--tarjeta);border:1px solid var(--borde);
-  border-radius:12px;padding:12px;width:100%;min-height:48px}
+  border-radius:13px;padding:13px;width:100%;min-height:50px;appearance:none}
+input:focus,select:focus{outline:0;border-color:var(--acento);
+  box-shadow:0 0 0 3px var(--acentoSuave)}
 input::placeholder{color:var(--tenue);opacity:1}
-input[type=file]{padding:10px;font-size:15px}
-.fila{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+input[type=file]{padding:11px;font-size:14px;background:var(--realce);border-style:dashed}
+input[type=number]{text-align:center}
+select{padding-right:40px;background-repeat:no-repeat;background-position:right 13px center;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23828a98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+.fila{display:flex;gap:9px;align-items:center;margin:9px 0;flex-wrap:wrap}
+.er{color:var(--rojoT);font-size:14px;margin:6px 0;font-weight:500}
+.er:empty{margin:0}
 
-.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.reloj{font:600 30px/1 ui-monospace,monospace;letter-spacing:1px;text-align:right}
-.codigo{font:700 30px/1.1 ui-monospace,monospace;letter-spacing:6px;text-align:center;margin:12px 0}
-#qr{display:flex;justify-content:center;margin:10px 0}
-#qr img,#qr canvas,#qr table{width:210px;height:210px;background:#fff;padding:8px;border-radius:10px}
+/* ---------- panel oscuro del código ---------- */
+.panel{background:var(--panel);color:var(--panelTxt);border:1px solid var(--panelBorde,transparent);
+  border-radius:20px;padding:18px;
+  margin-bottom:12px;box-shadow:var(--sombraPanel)}
+.panel .et{color:var(--panelSuave)}
+.panCab{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.codigo{font:650 32px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:5px;margin-top:4px}
+.placa{background:#fff;border-radius:16px;padding:12px;margin:16px auto 10px;width:max-content}
+#qr{display:flex;justify-content:center;line-height:0}
+#qr img,#qr canvas,#qr table{width:196px;height:196px;display:block;background:#fff}
+.panPie{text-align:center;color:var(--panelSuave);font-size:13.5px;margin:0}
+.vivo{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--panelSuave)}
+.vivo i{width:7px;height:7px;border-radius:50%;background:var(--verP);animation:respira 2.2s infinite}
+.vivo.caido i{background:var(--amaP);animation:none}
+@keyframes respira{0%,100%{opacity:1}50%{opacity:.25}}
 
-.cuenta{display:flex;gap:7px;margin:12px 0}
-.cuenta div{flex:1;border-radius:12px;padding:9px 6px;text-align:center}
-.cuenta b{display:block;font-size:21px;font-weight:600}
-.cuenta span{font-size:11.5px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.chip{font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--borde);
-  background:var(--tarjeta);color:var(--suave);min-height:0}
-.chip.sel{background:var(--fuerte);color:var(--sobreFuerte);border-color:var(--fuerte)}
+/* ---------- reloj y progreso ---------- */
+.reloj{font:650 30px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px;
+  font-variant-numeric:tabular-nums;text-align:right}
+.relojG{font:650 44px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1px;
+  font-variant-numeric:tabular-nums;text-align:center;margin:4px 0}
+.barra{height:6px;border-radius:99px;background:var(--realce2);overflow:hidden;margin:12px 0 8px}
+.barra i{display:block;height:100%;border-radius:99px;background:var(--acento);
+  transition:width .9s linear}
+.barra.poco i{background:var(--rojoP)}
 
-.lin{display:flex;align-items:center;gap:11px;padding:11px 2px;border-top:1px solid var(--borde)}
-.ini{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;
-  justify-content:center;font-size:14px;font-weight:600;border:1px solid transparent}
+/* ---------- contadores ---------- */
+.cuenta{display:flex;gap:8px;margin:2px 0 14px}
+.st{flex:1;background:var(--realce);border-radius:14px;padding:11px 6px;text-align:center;
+  border:1px solid transparent}
+.st b{display:block;font-size:23px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+.st span{display:block;font-size:11px;color:var(--suave);margin-top:2px;font-weight:500}
+.st.vivo2{border-color:var(--rojoP);background:var(--rojoF)}
+.st.cero b{color:var(--suave)}
+.st.vivo2 span{color:var(--rojoT)}
+.cRojo b{color:var(--rojoT)} .cAma b{color:var(--amaT)}
+.cVer b{color:var(--verT)} .cGris b{color:var(--grisT)}
+
+/* ---------- filtros ---------- */
+.seg{display:flex;gap:4px;background:var(--realce);border-radius:13px;padding:4px;margin:0 0 10px}
+.seg button{flex:1;min-height:38px;padding:8px 6px;font-size:13.5px;border:0;background:none;
+  color:var(--suave);border-radius:10px;font-weight:600}
+.seg button:active{background:none;transform:none}
+.seg button.sel{background:var(--tarjeta);color:var(--texto);box-shadow:var(--sombra)}
+
+/* ---------- lista de alumnos ---------- */
+.lista{margin:4px -5px 0}
+.lin{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:13px;margin:2px 0}
+.lin.sRojo{background:var(--rojoF);box-shadow:inset 3px 0 0 var(--rojoP)}
+.lin.sAmarillo{background:var(--amaF);box-shadow:inset 3px 0 0 var(--amaP)}
+.lin.sGris{opacity:.65}
+.ini{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:14px;font-weight:650;letter-spacing:.3px;
+  background:var(--realce2);color:var(--suave)}
+.ini.rojo{background:var(--tarjeta);color:var(--rojoT);animation:late 1.9s infinite}
+.ini.amarillo{background:var(--tarjeta);color:var(--amaT);box-shadow:inset 0 0 0 2px var(--amaP)}
+.ini.verde{background:var(--verF);color:var(--verT)}
+.ini.gris{background:var(--grisF);color:var(--grisT)}
+@keyframes late{
+  0%,100%{box-shadow:inset 0 0 0 2px var(--rojoP),0 0 0 0 rgba(212,43,43,.42)}
+  70%{box-shadow:inset 0 0 0 2px var(--rojoP),0 0 0 9px rgba(212,43,43,0)}}
 .med{flex:1;min-width:0}
-.nom{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.por{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hr{font:12px ui-monospace,monospace;color:var(--tenue);flex:none}
-.lin button{padding:7px 11px;min-height:0;font-size:13.5px;flex:none;border-radius:9px}
+.nom{font-size:15.5px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.por{font-size:13px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr{font:12px ui-monospace,monospace;color:var(--tenue);flex:none;margin-left:4px;
+  font-variant-numeric:tabular-nums}
+.sRojo .hr{color:var(--rojoT)}
+.sAmarillo .hr{color:var(--amaT)}
+.vacio{text-align:center;padding:22px 10px;color:var(--tenue)}
+.vacio svg{width:26px;height:26px;margin:0 auto 8px;opacity:.6}
+.vacio p{font-size:14px;margin:0}
 
-.er{color:var(--rojoT);font-size:14.5px;margin:6px 0}
-.rojo{background:var(--rojoF);color:var(--rojoT)}
-.rojo .ini{border-color:var(--rojoB)}
-.amarillo{background:var(--amaF);color:var(--amaT)}
-.amarillo .ini{border-color:var(--amaB)}
-.verde{background:var(--verF);color:var(--verT)}
-.verde .ini{border-color:var(--verB)}
-.gris{background:var(--grisF);color:var(--grisT)}
-.gris .ini{border-color:var(--grisB)}
-.sello{font-size:46px;text-align:center;margin:10px 0}
+/* ---------- estado del alumno / ficha ---------- */
+.aro{width:92px;height:92px;margin:4px auto 14px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;background:var(--acentoSuave);color:var(--acento)}
+.aro svg{width:38px;height:38px}
+.aro.ok{background:var(--verF);color:var(--verT)}
+.aro.esp{background:var(--amaF);color:var(--amaT)}
 .centro{text-align:center}
-.lat{animation:lat .5s ease}
-@keyframes lat{0%{transform:scale(1)}30%{transform:scale(1.02)}100%{transform:scale(1)}}
-.est{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;margin:7px 0;font-size:15px}
+.pild{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;
+  font-size:13.5px;font-weight:600;background:var(--realce);color:var(--suave)}
+.pild i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.pild.verde{background:var(--verF);color:var(--verT)}
+.pild.amarillo{background:var(--amaF);color:var(--amaT)}
+.pild.rojo{background:var(--rojoF);color:var(--rojoT)}
+.pild.gris{background:var(--grisF);color:var(--grisT)}
+.dato{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:13px;
+  margin:7px 0;font-size:15px;background:var(--realce)}
+.dato b{font-weight:550}
+.dato .val{margin-left:auto;font-size:13.5px;font-weight:600}
+.dato.rojo{background:var(--rojoF);color:var(--rojoT)}
+.dato.amarillo{background:var(--amaF);color:var(--amaT)}
+.dato.verde{background:var(--verF);color:var(--verT)}
+
+/* ---------- historia ---------- */
+.hist{position:relative;padding-left:22px;margin-top:4px}
+.hist:before{content:"";position:absolute;left:5px;top:8px;bottom:10px;width:2px;
+  background:var(--divisor);border-radius:2px}
+.ev{position:relative;padding:8px 0;display:flex;gap:10px;align-items:baseline}
+.ev:before{content:"";position:absolute;left:-21px;top:14px;width:10px;height:10px;
+  border-radius:50%;background:var(--rojoP);border:2px solid var(--tarjeta)}
+.ev .q{flex:1;font-size:14.5px}
+
+/* ---------- varios ---------- */
+.giro{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--realce2);
+  border-top-color:var(--acento);animation:gira .7s linear infinite;margin:6px auto}
+@keyframes gira{to{transform:rotate(360deg)}}
+.env{animation:entra .22s ease}
+@keyframes entra{from{opacity:.4}to{opacity:1}}
+.lat{animation:lat .45s ease}
+@keyframes lat{0%{transform:translateY(0)}25%{transform:translateY(-3px)}
+  60%{transform:translateY(1px)}100%{transform:translateY(0)}}
+hr{border:0;border-top:1px solid var(--divisor);margin:14px 0}
 </style>
 </head>
 <body>
-<div class="env" id="app"><div class="t"><p>Cargando…</p></div></div>
+<div class="env" id="app"><div class="t"><div class="giro"></div></div></div>
 
 <script src="qrcode.min.js"></script>
 <script>
@@ -133,6 +265,7 @@ var filtro = 'todos', busca = '', fichaDe = null;
 var conectado = true, ultimaAlerta = '';
 var audifonos = false, llamada = false;
 var relojes = [], qrNodo = null, qrDe = '', confirmaSalir = false;
+var confirmaFin = false, nombreElegido = '';
 
 function $(i){ return document.getElementById(i); }
 function esc(s){
@@ -154,6 +287,43 @@ function codigoNuevo(){
   var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
   for (var i = 0; i < 6; i++) s += a[Math.floor(Math.random()*a.length)];
   return s;
+}
+
+/* ---------- dibujos de línea ---------- */
+var ICO = {
+  escudo:'<path d="M12 3.2 20 6v5.8c0 4.6-3.3 7.7-8 9-4.7-1.3-8-4.4-8-9V6l8-2.8Z"/><path d="M8.6 12.1l2.3 2.3 4.5-4.6"/>',
+  atras:'<path d="M15 5l-7 7 7 7"/>',
+  flecha:'<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+  ajustes:'<path d="M4 7h8M17.5 7h2.5M4 17h3.5M12.5 17h7.5"/><circle cx="13" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/>',
+  candado:'<rect x="4.5" y="10.3" width="15" height="10.2" rx="2.6"/><path d="M8 10.3V7.6a4 4 0 0 1 8 0v2.7"/><path d="M12 14.4v2.2"/>',
+  reloj:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 1.9"/>',
+  alerta:'<path d="M12 4.3 2.9 20h18.2L12 4.3Z"/><path d="M12 10v4.1M12 17.1h.01"/>',
+  sinSenal:'<path d="M3.2 9.4a15 15 0 0 1 17.6 0M6.6 12.9a10 10 0 0 1 10.8 0M12 19.4h.01"/><path d="M3.8 3.8 20.2 20.2"/>',
+  senal:'<path d="M3.2 9.4a15 15 0 0 1 17.6 0M6.6 12.9a10 10 0 0 1 10.8 0M12 19.4h.01"/>',
+  abierto:'<rect x="4.5" y="10.3" width="15" height="10.2" rx="2.6"/><path d="M8 10.3V7.6a4 4 0 0 1 7.7-1.5"/>',
+  visto:'<path d="M4.8 12.4 9.4 17 19.2 7.2"/>',
+  audifonos:'<path d="M4.2 15.5v-3.2a7.8 7.8 0 0 1 15.6 0v3.2"/><rect x="2.4" y="14.3" width="4.6" height="6.2" rx="2.3"/><rect x="17" y="14.3" width="4.6" height="6.2" rx="2.3"/>',
+  llamada:'<path d="M6.3 3.6h3l1.6 4.1-2.1 1.3a12.2 12.2 0 0 0 5.2 5.2l1.3-2.1 4.1 1.6v3a1.9 1.9 0 0 1-2.1 1.9C10.4 18.9 5.1 13.6 4.4 5.7a1.9 1.9 0 0 1 1.9-2.1Z"/>',
+  mas:'<path d="M12 5.2v13.6M5.2 12h13.6"/>',
+  salir:'<path d="M14 4.8H6.6a1.6 1.6 0 0 0-1.6 1.6v11.2a1.6 1.6 0 0 0 1.6 1.6H14"/><path d="m17 8.4 3.6 3.6-3.6 3.6M20.6 12H9.8"/>',
+  persona:'<circle cx="12" cy="8.3" r="3.9"/><path d="M4.4 20a7.6 7.6 0 0 1 15.2 0"/>',
+  grupo:'<circle cx="9.4" cy="8.4" r="3.5"/><path d="M3 19.4a6.6 6.6 0 0 1 12.8 0"/><path d="M16.4 5.2a3.4 3.4 0 0 1 0 6.4M17.6 13.6a5.6 5.6 0 0 1 3.4 4.6"/>',
+  qr:'<rect x="3.6" y="3.6" width="6.8" height="6.8" rx="1.6"/><rect x="13.6" y="3.6" width="6.8" height="6.8" rx="1.6"/><rect x="3.6" y="13.6" width="6.8" height="6.8" rx="1.6"/><path d="M13.8 13.8h3M20.4 13.8v3.2M13.8 20.4h3.4M20.4 20.4h.01"/>',
+  subir:'<path d="M12 16.4V4.6M7.6 9 12 4.6 16.4 9"/><path d="M4.6 16.4v2.1a1.9 1.9 0 0 0 1.9 1.9h11a1.9 1.9 0 0 0 1.9-1.9v-2.1"/>',
+  sos:'<path d="M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 0 0 0-17.2Z"/><path d="M12 7.8v4.6M12 15.9h.01"/>',
+  nadie:'<circle cx="12" cy="12" r="8.6"/><path d="M9 14.4a4.4 4.4 0 0 1 6 0M9.2 9.6h.01M14.8 9.6h.01"/>'
+};
+function ico(n, g){
+  return '<svg class="ic' + (g ? ' ' + g : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+    + ' stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + (ICO[n] || '') + '</svg>';
+}
+function barra(volver, texto){
+  var izq = volver
+    ? '<button class="pl" data-ac="' + volver + '">' + ico('atras') + (texto || 'Volver') + '</button>'
+    : '<span class="marca"><span class="sello">' + ico('escudo') + '</span>Sala Segura</span>';
+  return '<div class="bar">' + izq + '<span class="hueco"></span>'
+    + '<button class="pl" data-ac="ajustes" aria-label="Ajustes">' + ico('ajustes') + '</button></div>';
 }
 
 /* ---------- tema ---------- */
@@ -247,8 +417,37 @@ function restante(){
   return Math.max(0, salaDoc.inicio + salaDoc.duracion * 60000 - Date.now());
 }
 function comoReloj(ms){
-  var s = Math.floor(ms/1000), m = Math.floor(s/60);
-  return m + ':' + ('0' + (s % 60)).slice(-2);
+  var s = Math.floor(ms/1000), m = Math.floor(s/60), h = Math.floor(m/60);
+  var cola = ('0' + (m % 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2);
+  return h ? h + ':' + cola : m + ':' + ('0' + (s % 60)).slice(-2);
+}
+function trozoReloj(falta){
+  if (falta === null) return '';
+  var total = (salaDoc.duracion || 1) * 60000;
+  var pc = Math.max(0, Math.min(100, Math.round(falta / total * 100)));
+  return '<div class="barra' + (pc <= 12 ? ' poco' : '') + '"><i style="width:' + pc + '%"></i></div>';
+}
+
+/* Terminar libera a todos de una vez y no se puede deshacer, asi que pide
+   dos toques y dice a cuantos va a soltar. Mismo gesto que "Salir de la sala". */
+function porLiberar(){
+  var k = 0;
+  for (var i = 0; i < alumnos.length; i++) if (!alumnos[i].liberado) k++;
+  return k;
+}
+function botonTerminar(){
+  if (!confirmaFin) {
+    return '<button class="an" data-ac="terminar">' + ico('abierto')
+      + 'Terminar para todos</button>';
+  }
+  var k = porLiberar();
+  return '<button class="an peligro" data-ac="terminar">' + ico('alerta')
+    + 'Toca otra vez: libera a ' + k + (k === 1 ? ' alumno' : ' alumnos') + '</button>';
+}
+
+function tile(clase, n, texto, realza){
+  return '<div class="st ' + clase + (n ? '' : ' cero') + (realza ? ' vivo2' : '') + '">'
+    + '<b>' + n + '</b><span>' + texto + '</span></div>';
 }
 
 /* ---------- acciones del profesor ---------- */
@@ -311,6 +510,15 @@ function porCodigo(){
   entrarSala(c);
 }
 function empezarVigilancia(){
+  if (listaDelRamo().length) {
+    var elegido = nombreElegido || calzaEnLista(leerAjuste('nombre',''), listaDelRamo());
+    if (!elegido) {
+      var e = $('errLista');
+      if (e) e.textContent = 'Elige tu nombre de la lista';
+      return;
+    }
+    guardarAjuste('nombre', elegido);
+  }
   var nombre = leerAjuste('nombre','');
   if (!nombre) return pintar();
   unido = true;
@@ -362,9 +570,57 @@ function dibujar(){
   return pintarInicio();
 }
 
+/* Si el profesor subio la lista del ramo, el alumno no escribe su nombre:
+   lo busca ahi. Asi no entra "asdasd" ni un nombre mal escrito que despues el
+   profesor no puede cruzar con su lista. Sin lista, sigue escribiendolo. */
+function sinTildes(t){
+  t = String(t || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  try { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch(e){ return t; }
+}
+function listaDelRamo(){
+  var l = salaDoc && salaDoc.nombres;
+  if (!l) return [];
+  if (!(l instanceof Array)) { l = Object.keys(l).map(function(k){ return l[k]; }); }
+  return l.filter(function(x){ return x && typeof x === 'string'; });
+}
+function yaEntro(nombre){
+  var x = sinTildes(nombre);
+  for (var i = 0; i < alumnos.length; i++) {
+    if (sinTildes(alumnos[i].nombre) === x && alumnos[i].id !== yo) return true;
+  }
+  return false;
+}
+function calzaEnLista(nombre, lista){
+  var x = sinTildes(nombre);
+  if (!x) return '';
+  for (var i = 0; i < lista.length; i++) if (sinTildes(lista[i]) === x) return lista[i];
+  return '';
+}
+function bloqueNombre(){
+  var lista = listaDelRamo();
+  var mio = leerAjuste('nombre','');
+  if (!lista.length) {
+    return '<p class="centro">Entrarás como <b>' + esc(mio) + '</b>.</p>';
+  }
+  var elegido = nombreElegido || calzaEnLista(mio, lista);
+  var h = '<p class="centro"><small>El profesor subió la lista del ramo. '
+    + 'Busca tu nombre.</small></p>'
+    + '<div class="fila"><select id="campoDeLista">'
+    + '<option value=""' + (elegido ? '' : ' selected') + '>Elige tu nombre…</option>';
+  for (var i = 0; i < lista.length; i++) {
+    h += '<option value="' + esc(lista[i]) + '"'
+      + (lista[i] === elegido ? ' selected' : '') + '>' + esc(lista[i])
+      + (yaEntro(lista[i]) ? ' · ya entró' : '') + '</option>';
+  }
+  return h + '</select></div><p class="er" id="errLista"></p>';
+}
+
 function pintarNombre(){
-  app.innerHTML = '<div class="t"><h1>¿Cómo te llamas?</h1>'
-    + '<p><small>Se guarda en este celular y no te lo volveremos a preguntar. '
+  app.innerHTML = '<div class="bar"><span class="marca"><span class="sello">' + ico('escudo')
+    + '</span>Sala Segura</span></div>'
+    + '<div class="t"><div class="aro">' + ico('persona') + '</div>'
+    + '<h1 class="centro">¿Cómo te llamas?</h1>'
+    + '<p class="centro"><small>Se guarda en este celular y no te lo volveremos a preguntar. '
     + 'Puedes cambiarlo en ajustes.</small></p>'
     + '<div class="fila"><input id="campoNombre" placeholder="Nombre y apellido"></div>'
     + '<p class="er" id="errNombre"></p>'
@@ -379,9 +635,8 @@ function guardarNombre(){
 }
 
 function pintarConexion(){
-  app.innerHTML = '<div class="t">'
-    + '<button class="pl" data-ac="cerrarConexion">← Volver</button>'
-    + '<h1>Conexión</h1>'
+  app.innerHTML = barra('cerrarConexion')
+    + '<div class="t"><h1>Conexión</h1>'
     + '<p><small>La app ya viene con una base de datos puesta. '
     + 'Solo cambia esto si sabes lo que haces.</small></p>'
     + '<div class="fila"><input id="campoUrl" placeholder="https://tu-proyecto.firebasedatabase.app" value="'
@@ -406,18 +661,23 @@ function guardarUrl(){
 }
 
 function pintarInicio(){
-  app.innerHTML = '<div class="t"><h1>Sala Segura</h1>'
-    + '<p><small>Hola, ' + esc(leerAjuste('nombre','')) + '</small></p></div>'
-    + '<div class="t"><h2>¿Qué vas a hacer?</h2>'
-    + '<button class="pri an" data-ac="crear">Crear una sala · profesor</button>'
-    + '<button class="an" data-ac="verAlumno">Entrar a una sala · alumno</button></div>'
-    + '<div class="t"><button class="pl" data-ac="ajustes">Ajustes</button></div>';
+  app.innerHTML = barra()
+    + '<div class="t"><p class="et">Hola</p>'
+    + '<h1 style="margin-bottom:0">' + esc(leerAjuste('nombre','')) + '</h1></div>'
+    + '<div class="t ceroP"><h2 style="padding:0 4px">¿Qué vas a hacer?</h2>'
+    + '<button class="opcion" data-ac="crear"><span class="opIco">' + ico('qr') + '</span>'
+    + '<span class="opTxt"><b>Crear una sala</b><span>Soy el profesor y doy el código</span></span>'
+    + ico('flecha','fle') + '</button>'
+    + '<button class="opcion" data-ac="verAlumno"><span class="opIco">' + ico('grupo') + '</span>'
+    + '<span class="opTxt"><b>Entrar a una sala</b><span>Soy alumno y voy a rendir</span></span>'
+    + ico('flecha','fle') + '</button></div>';
 }
 
 function pintarAjustes(){
   var tema = leerAjuste('tema','auto');
   function op(v, t){ return '<option value="' + v + '"' + (tema === v ? ' selected' : '') + '>' + t + '</option>'; }
-  app.innerHTML = '<div class="t"><button class="pl" data-ac="cerrarAjustes">← Volver</button><h1>Ajustes</h1></div>'
+  app.innerHTML = barraSimple('cerrarAjustes')
+    + '<div class="t"><h1 style="margin-bottom:0">Ajustes</h1></div>'
     + '<div class="t"><h2>Tu nombre</h2>'
     + '<div class="fila"><input id="campoNombre2" value="' + esc(leerAjuste('nombre','')) + '"></div>'
     + '<button class="an" data-ac="cambiarNombre">Guardar nombre</button></div>'
@@ -428,6 +688,10 @@ function pintarAjustes(){
     + '<div class="t"><h2>Conexión</h2>'
     + '<p><small>' + esc(baseUrl()) + (leerAjuste('url','') ? ' (cambiada por ti)' : ' (la de fábrica)') + '</small></p>'
     + '<button class="an" data-ac="conexion">Cambiar la dirección</button></div>';
+}
+function barraSimple(volver){
+  return '<div class="bar"><button class="pl" data-ac="' + volver + '">'
+    + ico('atras') + 'Volver</button></div>';
 }
 function cambiarNombre(){
   var e = $('campoNombre2'); if (!e) return;
@@ -442,10 +706,12 @@ function cambiarTema(){
 
 function pintarProfesor(){
   if (!sala || !salaDoc) {
-    app.innerHTML = '<div class="t"><button class="pl" data-ac="inicio">← Volver</button>'
+    app.innerHTML = barra('inicio')
+      + '<div class="t centro"><div class="giro"></div>'
       + '<h1>Abriendo la sala…</h1>'
-      + (conectado ? '' : '<p class="er">Sin conexión con la base de datos.</p>'
-         + '<button class="an" data-ac="conexion">Revisar la dirección</button>') + '</div>';
+      + (conectado ? '<p><small>Un momento.</small></p>'
+         : '<p class="er">Sin conexión con la base de datos.</p>'
+           + '<button class="an" data-ac="conexion">Revisar la dirección</button>') + '</div>';
     return;
   }
   var enCurso = salaDoc.estado === 'curso';
@@ -464,66 +730,87 @@ function pintarProfesor(){
     return true;
   });
 
-  var h = '<div class="t"><div class="cab">'
-    + '<div><h1>Sala Segura</h1><small>' + alumnos.length + ' dentro'
-    + (enCurso ? '' : ' · sin iniciar') + (conectado ? '' : ' · sin conexión') + '</small></div>'
-    + '<div class="reloj">' + (falta !== null ? comoReloj(falta) : '--:--')
-    + '<div style="font-size:11px;font-weight:400;color:var(--suave)">'
-    + (falta === 0 ? 'tiempo cumplido' : 'restantes') + '</div></div></div>'
-    + '<div class="codigo">' + esc(sala) + '</div><div id="qr"></div>'
-    + '<p class="centro"><small>El alumno apunta la cámara al QR, o escribe el código.</small></p></div>';
+  /* panel con el código y el QR */
+  var h = barra()
+    + '<div class="panel"><div class="panCab">'
+    + '<div><div class="et">Código de la sala</div><div class="codigo">' + esc(sala) + '</div></div>'
+    + '<div><div class="et" style="text-align:right">'
+    + (enCurso ? (falta === 0 ? 'Cumplido' : 'Restante') : 'Sin iniciar') + '</div>'
+    + '<div class="reloj">' + (falta !== null ? comoReloj(falta) : '--:--') + '</div></div>'
+    + '</div>'
+    + '<div class="placa"><div id="qr"></div></div>'
+    + '<p class="panPie">Apunta la cámara del celular al código</p>'
+    + '<p class="centro" style="margin:10px 0 0"><span class="vivo' + (conectado ? '' : ' caido') + '"><i></i>'
+    + (conectado ? alumnos.length + ' en la sala' : 'sin conexión') + '</span></p>'
+    + '</div>';
 
-  h += '<div class="t"><div class="cuenta">'
-    + '<div class="rojo"><b>' + cuenta.rojo + '</b><span>Alerta</span></div>'
-    + '<div class="amarillo"><b>' + cuenta.amarillo + '</b><span>Sin señal</span></div>'
-    + '<div class="verde"><b>' + cuenta.verde + '</b><span>Bien</span></div>'
-    + '<div class="gris"><b>' + cuenta.gris + '</b><span>Salieron</span></div></div>';
+  /* control del examen */
+  h += '<div class="t">'
+    + (falta !== null ? trozoReloj(falta) : '')
+    + '<div class="cuenta">'
+    + tile('cRojo', cuenta.rojo, 'Alertas', cuenta.rojo > 0)
+    + tile('cAma', cuenta.amarillo, 'Sin señal')
+    + tile('cVer', cuenta.verde, 'Bien')
+    + tile('cGris', cuenta.gris, 'Salieron') + '</div>';
   if (!enCurso) {
-    h += '<div class="fila"><span style="font-size:15px">Duración</span>'
+    h += '<div class="fila"><span style="font-size:15px;flex:1">Duración</span>'
       + '<input id="campoDuracion" type="number" min="1" max="600" value="' + (salaDoc.duracion || 90)
-      + '" style="width:96px"><span style="font-size:15px">minutos</span></div>';
+      + '" style="width:88px"><span style="font-size:15px">min</span></div>';
   }
   h += '<button class="pri an" data-ac="iniciar"' + (enCurso ? ' disabled' : '') + '>'
-    + (enCurso ? 'Examen en curso' : 'Iniciar examen') + '</button>'
-    + '<button class="an" data-ac="terminar">Terminar para todos</button></div>';
+    + (enCurso ? ico('reloj') + 'Examen en curso' : ico('candado') + 'Iniciar examen')
+    + '</button>'
+    + botonTerminar() + '</div>';
 
-  h += '<div class="t"><h2>Alumnos</h2>'
-    + '<div class="chips">'
-    + '<button class="chip' + (filtro === 'todos' ? ' sel' : '') + '" data-ac="filtro" data-id="todos">Todos</button>'
-    + '<button class="chip' + (filtro === 'alertas' ? ' sel' : '') + '" data-ac="filtro" data-id="alertas">Alertas</button>'
-    + '<button class="chip' + (filtro === 'sin' ? ' sel' : '') + '" data-ac="filtro" data-id="sin">Sin señal</button>'
+  /* lista de alumnos */
+  h += '<div class="t ceroP"><h2 style="padding:0 4px">Alumnos</h2>'
+    + '<div class="seg">'
+    + '<button class="' + (filtro === 'todos' ? 'sel' : '') + '" data-ac="filtro" data-id="todos">Todos</button>'
+    + '<button class="' + (filtro === 'alertas' ? 'sel' : '') + '" data-ac="filtro" data-id="alertas">Alertas'
+    + (cuenta.rojo ? ' · ' + cuenta.rojo : '') + '</button>'
+    + '<button class="' + (filtro === 'sin' ? 'sel' : '') + '" data-ac="filtro" data-id="sin">Sin señal'
+    + (cuenta.amarillo ? ' · ' + cuenta.amarillo : '') + '</button>'
     + '</div>'
-    + '<div class="fila"><input id="campoBusca" placeholder="Buscar por nombre" value="' + esc(busca) + '"></div>';
+    + '<input id="campoBusca" placeholder="Buscar por nombre" value="' + esc(busca) + '">';
 
   if (!lista.length) {
-    h += '<p><small>' + (alumnos.length ? 'Nadie en este filtro.' : 'Nadie ha escaneado todavía.') + '</small></p>';
+    h += '<div class="vacio">' + ico('nadie')
+      + '<p>' + (alumnos.length ? 'Nadie en este filtro.' : 'Nadie ha escaneado todavía.') + '</p></div>';
+  } else {
+    h += '<div class="lista">';
+    lista.forEach(function(a){
+      var e = estado(a);
+      var clase = 's' + e.charAt(0).toUpperCase() + e.slice(1);
+      var tono = e === 'rojo' ? 'var(--rojoT)' : e === 'amarillo' ? 'var(--amaT)'
+               : e === 'gris' ? 'var(--grisT)' : 'var(--suave)';
+      var acc = (e === 'rojo')
+        ? '<button class="mini" data-ac="revisado" data-id="' + esc(a.id) + '">Revisado</button>'
+        : (a.liberado ? '' : '<button class="mini" data-ac="liberar" data-id="' + esc(a.id) + '">Liberar</button>');
+      h += '<div class="lin ' + clase + '">'
+        + '<div class="ini ' + e + '" data-ac="ficha" data-id="' + esc(a.id) + '">' + esc(iniciales(a.nombre)) + '</div>'
+        + '<div class="med" data-ac="ficha" data-id="' + esc(a.id) + '">'
+        + '<div class="nom">' + esc(a.nombre) + '</div>'
+        + '<div class="por" style="color:' + tono + '">' + esc(porque(a))
+        + (enAlerta(a) && a.hora ? ' · ' + hhmm(a.hora) : '') + '</div></div>'
+        + acc + '</div>';
+    });
+    h += '</div>';
   }
-  lista.forEach(function(a, i){
-    var e = estado(a);
-    var tono = e === 'rojo' ? 'var(--rojoT)' : e === 'amarillo' ? 'var(--amaT)'
-             : e === 'gris' ? 'var(--grisT)' : 'var(--suave)';
-    var acc = (e === 'rojo') ? '<button data-ac="revisado" data-id="' + esc(a.id) + '">Revisado</button>'
-            : (a.liberado ? '' : '<button data-ac="liberar" data-id="' + esc(a.id) + '">Liberar</button>');
-    h += '<div class="lin"' + (i === 0 ? ' style="border-top:0"' : '') + '>'
-      + '<div class="ini ' + e + '" data-ac="ficha" data-id="' + esc(a.id) + '">' + esc(iniciales(a.nombre)) + '</div>'
-      + '<div class="med" data-ac="ficha" data-id="' + esc(a.id) + '">'
-      + '<div class="nom">' + esc(a.nombre) + '</div>'
-      + '<div class="por" style="color:' + tono + '">' + esc(porque(a)) + '</div></div>'
-      + '<div class="hr">' + (enAlerta(a) && a.hora ? hhmm(a.hora) : '') + '</div>'
-      + acc + '</div>';
-  });
   if (faltan.length) {
-    h += '<p style="margin-top:12px"><small>Faltan ' + faltan.length + ': ' + esc(faltan.join(', ')) + '</small></p>';
+    h += '<hr><p style="padding:0 4px"><small><b>Faltan ' + faltan.length + ':</b> '
+      + esc(faltan.join(', ')) + '</small></p>';
   }
   h += '</div>';
 
+  /* lista del curso */
   h += '<div class="t"><h2>Lista del curso</h2>'
     + '<div class="fila"><input type="file" id="archivoLista" accept=".txt,.csv"></div>'
     + '<p><small>Un nombre por línea, en .txt o .csv.</small></p>'
+    + '<hr>'
     + '<div class="fila"><input id="campoAlumno" placeholder="Añadir un alumno"></div>'
-    + '<button class="an" data-ac="agregar">Añadir</button></div>'
-    + '<div class="t"><button class="pl' + (confirmaSalir ? ' peligro' : '') + '" data-ac="salirSala">'
-    + (confirmaSalir ? 'Toca otra vez para salir' : 'Salir de la sala') + '</button></div>';
+    + '<button class="an" data-ac="agregar">' + ico('mas') + 'Añadir</button></div>'
+    + '<div class="t centro"><button class="pl' + (confirmaSalir ? ' peligro' : '') + '" data-ac="salirSala">'
+    + ico('salir') + (confirmaSalir ? 'Toca otra vez para salir' : 'Salir de la sala') + '</button></div>';
 
   app.innerHTML = h;
   dibujarQr();
@@ -535,7 +822,7 @@ function dibujarQr(){
   if (!window.QRCode) { caja.innerHTML = '<small>Usa el código de arriba.</small>'; return; }
   var tmp = document.createElement('div');
   try {
-    new QRCode(tmp, { text:'salasegura://s/' + sala, width:210, height:210, correctLevel:QRCode.CorrectLevel.M });
+    new QRCode(tmp, { text:'salasegura://s/' + sala, width:196, height:196, correctLevel:QRCode.CorrectLevel.M });
     qrNodo = tmp; qrDe = sala; caja.appendChild(tmp);
   } catch(e){ caja.innerHTML = '<small>Usa el código de arriba.</small>'; }
 }
@@ -545,55 +832,78 @@ function pintarFicha(){
   for (var i = 0; i < alumnos.length; i++) if (alumnos[i].id === fichaDe) a = alumnos[i];
   if (!a) { fichaDe = null; return pintarProfesor(); }
   var e = estado(a);
-  var h = '<div class="t"><button class="pl" data-ac="cerrarFicha">← Volver</button>'
-    + '<div class="fila"><div class="ini ' + e + '" style="width:46px;height:46px;font-size:16px">'
-    + esc(iniciales(a.nombre)) + '</div><div><h1 style="margin:0">' + esc(a.nombre) + '</h1>'
-    + '<small>' + esc(porque(a)) + '</small></div></div></div>';
+  var h = barraSimple('cerrarFicha')
+    + '<div class="t"><div class="fila" style="margin:0">'
+    + '<div class="ini ' + e + '" style="width:52px;height:52px;font-size:17px">'
+    + esc(iniciales(a.nombre)) + '</div>'
+    + '<div style="flex:1;min-width:0"><h1 style="margin:0 0 7px">' + esc(a.nombre) + '</h1>'
+    + '<span class="pild ' + e + '"><i></i>' + esc(porque(a)) + '</span></div></div></div>';
 
   h += '<div class="t"><h2>Ahora mismo</h2>'
-    + '<div class="est ' + (a.audifonos ? 'rojo' : 'verde') + '"><b>Audífonos</b>'
-    + '<span style="margin-left:auto">' + (a.audifonos ? 'conectados' : 'ninguno') + '</span></div>'
-    + '<div class="est ' + (a.llamada ? 'rojo' : 'verde') + '"><b>Llamada</b>'
-    + '<span style="margin-left:auto">' + (a.llamada ? 'en curso' : 'sin llamada') + '</span></div>'
-    + '<div class="est ' + (e === 'amarillo' ? 'amarillo' : 'verde') + '"><b>Señal</b>'
-    + '<span style="margin-left:auto">' + (e === 'amarillo' ? 'perdida' : 'al día') + '</span></div></div>';
+    + '<div class="dato ' + (a.audifonos ? 'rojo' : 'verde') + '">' + ico('audifonos')
+    + '<b>Audífonos</b><span class="val">' + (a.audifonos ? 'conectados' : 'ninguno') + '</span></div>'
+    + '<div class="dato ' + (a.llamada ? 'rojo' : 'verde') + '">' + ico('llamada')
+    + '<b>Llamada</b><span class="val">' + (a.llamada ? 'en curso' : 'sin llamada') + '</span></div>'
+    + '<div class="dato ' + (e === 'amarillo' ? 'amarillo' : 'verde') + '">' + ico(e === 'amarillo' ? 'sinSenal' : 'senal')
+    + '<b>Señal</b><span class="val">' + (e === 'amarillo' ? 'perdida' : 'al día') + '</span></div></div>';
 
   var ev = Array.isArray(a.eventos) ? a.eventos.slice().reverse() : [];
   h += '<div class="t"><h2>Lo que pasó</h2>';
-  if (!ev.length) h += '<p><small>Sin alertas.</small></p>';
-  ev.forEach(function(x, i){
-    h += '<div class="lin"' + (i === 0 ? ' style="border-top:0"' : '') + '>'
-      + '<div class="med"><div class="nom" style="font-size:15px">' + esc(x.m) + '</div></div>'
-      + '<div class="hr">' + hhmm(x.t) + '</div></div>';
-  });
-  h += '</div><div class="t">'
-    + (enAlerta(a) ? '<button class="an" data-ac="revisado" data-id="' + esc(a.id) + '">Marcar como revisado</button>' : '')
-    + (a.liberado ? '' : '<button class="an" data-ac="liberar" data-id="' + esc(a.id) + '">Liberar su celular</button>')
-    + '</div>';
+  if (!ev.length) {
+    h += '<div class="vacio">' + ico('visto') + '<p>Sin alertas.</p></div>';
+  } else {
+    h += '<div class="hist">';
+    ev.forEach(function(x){
+      h += '<div class="ev"><span class="q">' + esc(x.m) + '</span>'
+        + '<span class="hr">' + hhmm(x.t) + '</span></div>';
+    });
+    h += '</div>';
+  }
+  h += '</div>';
+
+  if (enAlerta(a) || !a.liberado) {
+    h += '<div class="t">'
+      + (enAlerta(a) ? '<button class="pri an" data-ac="revisado" data-id="' + esc(a.id) + '">'
+          + ico('visto') + 'Marcar como revisado</button>' : '')
+      + (a.liberado ? '' : '<button class="an" data-ac="liberar" data-id="' + esc(a.id) + '">'
+          + ico('salir') + 'Liberar su celular</button>')
+      + '</div>';
+  }
   app.innerHTML = h;
 }
 
 function pintarAlumno(){
   if (!sala) {
-    app.innerHTML = '<div class="t"><button class="pl" data-ac="inicio">← Volver</button>'
-      + '<h1>Entrar a la sala</h1>'
-      + '<div class="fila"><input id="campoCodigo" placeholder="Código de 6 caracteres" autocapitalize="characters"></div>'
+    app.innerHTML = barra('inicio')
+      + '<div class="t"><div class="aro">' + ico('grupo') + '</div>'
+      + '<h1 class="centro">Entrar a la sala</h1>'
+      + '<p class="centro"><small>Escribe el código que muestra el profesor, '
+      + 'o apunta la cámara al QR.</small></p>'
+      + '<div class="fila"><input id="campoCodigo" placeholder="CÓDIGO" autocapitalize="characters"'
+      + ' style="text-align:center;font:650 24px/1 ui-monospace,monospace;letter-spacing:7px;padding:16px 13px"></div>'
       + '<p class="er" id="errCodigo"></p>'
       + '<button class="pri an" data-ac="porCodigo">Entrar</button></div>';
     return;
   }
   if (!unido && !miFicha) {
-    app.innerHTML = '<div class="t"><button class="pl" data-ac="otraSala">← Otra sala</button>'
-      + '<h1>Sala ' + esc(sala) + '</h1>'
-      + '<p>Entrarás como <b>' + esc(leerAjuste('nombre','')) + '</b>.</p>'
-      + '<p><small>Tu celular quedará vigilado hasta que el profesor te libere. '
-      + 'Puedes guardarlo en el bolsillo con la pantalla apagada.</small></p>'
+    app.innerHTML = barra('otraSala', 'Otra sala')
+      + '<div class="t"><div class="aro">' + ico('escudo') + '</div>'
+      + '<h1 class="centro">Sala ' + esc(sala) + '</h1>'
+      + bloqueNombre()
+      + '<hr>'
+      + '<div class="dato">' + ico('candado') + '<b>Vigilado</b>'
+      + '<span class="val">hasta que el profesor libere</span></div>'
+      + '<div class="dato">' + ico('reloj') + '<b>Pantalla apagada</b>'
+      + '<span class="val">puedes guardarlo</span></div>'
       + '<button class="pri an" data-ac="empezar">Entrar a la sala</button></div>';
     return;
   }
   if (miFicha && miFicha.liberado) {
-    app.innerHTML = '<div class="t centro"><div class="sello">✓</div>'
-      + '<h1>Celular liberado</h1><p><small>' + esc(miFicha.nombre || '') + '</small></p>'
+    app.innerHTML = '<div class="bar"><span class="marca"><span class="sello">' + ico('escudo')
+      + '</span>Sala Segura</span></div>'
+      + '<div class="t centro"><div class="aro ok">' + ico('visto') + '</div>'
+      + '<h1>Celular liberado</h1>'
+      + '<p><span class="pild verde"><i></i>' + esc(miFicha.nombre || '') + '</span></p>'
       + '<button class="an" data-ac="inicio">Volver al inicio</button></div>';
     return;
   }
@@ -602,20 +912,28 @@ function pintarAlumno(){
   var vigila = false;
   try { vigila = N ? N.vigilando() : false; } catch(e){}
 
-  app.innerHTML = '<div class="t centro"><div class="sello">' + (curso ? '🔒' : '⏳') + '</div>'
+  app.innerHTML = '<div class="bar"><span class="marca"><span class="sello">' + ico('escudo')
+    + '</span>Sala Segura</span></div>'
+    + '<div class="t centro"><div class="aro' + (curso ? '' : ' esp') + '">'
+    + ico(curso ? 'candado' : 'reloj') + '</div>'
     + '<h1>' + (curso ? 'Prueba en curso' : 'Esperando al profesor') + '</h1>'
     + '<p><small>' + esc(leerAjuste('nombre','')) + ' · sala ' + esc(sala) + '</small></p>'
-    + (falta !== null ? '<div class="reloj" style="text-align:center;margin-top:10px">' + comoReloj(falta)
-        + '</div><small>' + (falta === 0 ? 'tiempo cumplido' : 'tiempo restante') + '</small>' : '')
+    + (falta !== null
+        ? '<div class="relojG">' + comoReloj(falta) + '</div>'
+          + trozoReloj(falta)
+          + '<small>' + (falta === 0 ? 'tiempo cumplido' : 'tiempo restante') + '</small>'
+        : '')
     + '</div>'
-    + '<div class="t"><div class="est ' + (vigila ? 'verde' : 'amarillo') + '"><b>'
+    + '<div class="t"><div class="dato ' + (vigila ? 'verde' : 'amarillo') + '">'
+    + ico(vigila ? 'escudo' : 'reloj') + '<b>'
     + (vigila ? 'Vigilancia activa' : 'Vigilancia iniciándose') + '</b></div>'
     + '<p><small>Puedes apagar la pantalla y guardar el celular. Si lo desbloqueas, '
     + 'conectas audífonos o entra una llamada, el profesor lo verá.</small></p></div>'
     + '<div class="t"><button class="pri an" data-ac="termine"'
     + (miFicha && miFicha.termino ? ' disabled' : '') + '>'
-    + (miFicha && miFicha.termino ? 'Esperando al profesor' : 'Terminé, entregué la prueba') + '</button>'
-    + '<button class="an" data-ac="emergencia">Emergencia: salir ahora</button></div>';
+    + (miFicha && miFicha.termino ? ico('reloj') + 'Esperando al profesor'
+        : ico('visto') + 'Terminé, entregué la prueba') + '</button>'
+    + '<button class="an aviso" data-ac="emergencia">' + ico('sos') + 'Emergencia: salir ahora</button></div>';
 }
 
 /* ---------- navegación ---------- */
@@ -623,7 +941,7 @@ function irInicio(){
   pararRelojes();
   rol = null; sala = null; salaDoc = null; miFicha = null; alumnos = [];
   unido = false; fichaDe = null; filtro = 'todos'; busca = '';
-  qrDe = ''; qrNodo = null; confirmaSalir = false;
+  qrDe = ''; qrNodo = null; confirmaSalir = false; confirmaFin = false; nombreElegido = '';
   verAjustes = false; verConexion = false;
   guardarAjuste('rol',''); guardarAjuste('sala','');
   pintar();
@@ -650,7 +968,15 @@ var acciones = {
   },
   empezar: empezarVigilancia,
   iniciar: iniciarExamen,
-  terminar: terminarTodos,
+  terminar: function(){
+    if (!confirmaFin) {
+      confirmaFin = true; pintar();
+      setTimeout(function(){ if (confirmaFin) { confirmaFin = false; pintar(); } }, 5000);
+      return;
+    }
+    confirmaFin = false;
+    terminarTodos();
+  },
   agregar: agregarNombre,
   revisado: function(id){ revisado(id); fichaDe = null; pintar(); },
   liberar: function(id){ liberar(id); fichaDe = null; pintar(); },
@@ -676,7 +1002,11 @@ app.addEventListener('click', function(ev){
   if (f) f(b.getAttribute('data-id'));
 });
 app.addEventListener('change', function(ev){
-  if (ev.target && ev.target.id === 'archivoLista') subirLista(ev.target);
+  if (!ev.target) return;
+  if (ev.target.id === 'archivoLista') subirLista(ev.target);
+  // El desplegable se recuerda aparte: la pantalla se repinta cada segundo y
+  // conservar() solo guarda los input, no los select.
+  if (ev.target.id === 'campoDeLista') { nombreElegido = ev.target.value; pintar(); }
 });
 app.addEventListener('input', function(ev){
   if (ev.target && ev.target.id === 'campoBusca') { busca = ev.target.value; pintar(); }

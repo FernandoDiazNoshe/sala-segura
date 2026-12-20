@@ -1,0 +1,57 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "salas": {
+      ".read": false,
+      ".write": false,
+
+      "$sala": {
+        ".read": "$sala.matches(/^[A-Z0-9]{6}$/)",
+        ".write": "$sala.matches(/^[A-Z0-9]{6}$/)",
+
+        ".validate": "newData.hasChildren(['estado', 'creada'])",
+
+        "estado": { ".validate": "newData.isString() && newData.val().matches(/^(espera|curso|fin)$/)" },
+        "creada": { ".validate": "newData.isNumber()" },
+        "inicio": { ".validate": "newData.isNumber()" },
+        "duracion": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 600" },
+
+        "nombres": {
+          ".validate": "newData.hasChildren() || newData.val() == null",
+          "$i": { ".validate": "newData.isString() && newData.val().length <= 80" }
+        },
+
+        "alumnos": {
+          "$alumno": {
+            ".validate": "$alumno.length <= 40 && newData.hasChildren(['nombre'])",
+
+            "nombre":    { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "latido":    { ".validate": "newData.isNumber()" },
+            "rojo":      { ".validate": "newData.isBoolean()" },
+            "motivo":    { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "hora":      { ".validate": "newData.isNumber()" },
+            "visto":     { ".validate": "newData.isNumber()" },
+            "termino":   { ".validate": "newData.isBoolean()" },
+            "liberado":  { ".validate": "newData.isBoolean()" },
+            "audifonos": { ".validate": "newData.isBoolean()" },
+            "llamada":   { ".validate": "newData.isBoolean()" },
+
+            "eventos": {
+              "$e": {
+                "m": { ".validate": "newData.isString() && newData.val().length <= 120" },
+                "t": { ".validate": "newData.isNumber()" },
+                "$otro": { ".validate": false }
+              }
+            },
+
+            "$otro": { ".validate": false }
+          }
+        },
+
+        "$otro": { ".validate": false }
+      }
+    }
+  }
+}
