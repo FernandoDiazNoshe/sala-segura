@@ -15,6 +15,8 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -39,6 +41,10 @@ public class MainActivity extends Activity {
     private boolean paginaLista = false;
     private String enlacePendiente = null;
 
+    /** El WebView entrega aqui el archivo que el profesor elige para la lista del curso. */
+    private ValueCallback<Uri[]> esperandoArchivo = null;
+    private static final int PIDO_ARCHIVO = 7301;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -57,6 +63,36 @@ public class MainActivity extends Activity {
                 if (enlacePendiente != null) {
                     aJs("window.nativoEnlace(" + comoTexto(enlacePendiente) + ")");
                     enlacePendiente = null;
+                }
+            }
+        });
+        /*
+         * Sin un WebChromeClient con onShowFileChooser, un <input type="file">
+         * dentro de un WebView no hace NADA al tocarlo: no abre el selector ni
+         * da error. Por eso el boton de subir la lista del curso parecia muerto.
+         */
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView vista,
+                                             ValueCallback<Uri[]> respuesta,
+                                             FileChooserParams params) {
+                if (esperandoArchivo != null) esperandoArchivo.onReceiveValue(null);
+                esperandoArchivo = respuesta;
+                try {
+                    Intent elegir = new Intent(Intent.ACTION_GET_CONTENT);
+                    elegir.addCategory(Intent.CATEGORY_OPENABLE);
+                    // Muchos exploradores de archivos ignoran un filtro por
+                    // extension y dejan la lista vacia; mejor mostrar todo y
+                    // que la pagina avise si el archivo no servia.
+                    elegir.setType("*/*");
+                    startActivityForResult(
+                            Intent.createChooser(elegir, "Elige la lista del curso"),
+                            PIDO_ARCHIVO);
+                    return true;
+                } catch (Throwable t) {
+                    esperandoArchivo = null;
+                    respuesta.onReceiveValue(null);
+                    return false;
                 }
             }
         });
@@ -97,6 +133,19 @@ public class MainActivity extends Activity {
         if (intent == null) return;
         Uri u = intent.getData();
         if (u != null && "salasegura".equals(u.getScheme())) enlacePendiente = u.toString();
+    }
+
+    @Override
+    protected void onActivityResult(int codigo, int resultado, Intent datos) {
+        super.onActivityResult(codigo, resultado, datos);
+        if (codigo != PIDO_ARCHIVO) return;
+        ValueCallback<Uri[]> respuesta = esperandoArchivo;
+        esperandoArchivo = null;
+        if (respuesta == null) return;
+        Uri elegido = (resultado == Activity.RESULT_OK && datos != null) ? datos.getData() : null;
+        // Hay que contestar siempre, incluso si cancelo: si no, el WebView deja
+        // el input bloqueado y no se puede volver a intentar.
+        respuesta.onReceiveValue(elegido == null ? null : new Uri[]{ elegido });
     }
 
     @Override
