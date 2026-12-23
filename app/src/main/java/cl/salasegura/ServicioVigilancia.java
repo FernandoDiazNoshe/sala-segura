@@ -268,6 +268,30 @@ public class ServicioVigilancia extends Service {
         }
     }
 
+    /**
+     * Estar fuera de la app no es un instante: es una situacion que dura.
+     *
+     * Antes solo se miraba el salto de dentro a fuera. Si el profesor revisaba
+     * la alerta y el alumno SEGUIA afuera, no se volvia a marcar nunca: habia
+     * que entrar y salir otra vez, cosa que nadie que este copiando va a hacer.
+     *
+     * Los audifonos nunca tuvieron ese problema porque revisarAudio() los mira
+     * enteros en cada latido, no solo cuando cambian. Esto hace lo mismo con la
+     * app: mientras siga afuera con la pantalla encendida, se marca.
+     *
+     * Se usa el mismo texto que frente() a proposito: asi marcar() lo trata
+     * como el mismo motivo y no repite la alerta mientras siga en rojo, pero
+     * vuelve a marcar en cuanto el profesor la da por vista.
+     *
+     * La pantalla apagada no cuenta: ahi la app tampoco esta al frente, pero es
+     * el celular guardado en el bolsillo, que es justo lo que queremos.
+     */
+    private void revisarFuera() {
+        if (appAlFrente) return;
+        if (energia == null || !energia.isInteractive()) return;
+        marcar("salió de la app");
+    }
+
     // ---------- estado ----------
 
     private void marcar(String porQue) {
@@ -324,6 +348,7 @@ public class ServicioVigilancia extends Service {
                 @Override
                 public void run() {
                     revisarAudio(false);
+                    revisarFuera();
                     empujar();
                     Red.Respuesta r = Red.pedir("GET",
                             Red.ruta(base, "salas/" + sala + "/alumnos/" + id), null);
