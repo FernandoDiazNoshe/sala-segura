@@ -14,6 +14,7 @@
   --amaF:#fcf2d9; --amaT:#6a4d00; --amaP:#bb8203;
   --verF:#e4f5e9; --verT:#13682b; --verP:#1d9544;
   --grisF:#edeff3; --grisT:#4e5664; --grisP:#8d95a3;
+  --morF:#f1e9fc; --morT:#5a2497; --morP:#8b4fd4;
   --sombra:0 1px 2px rgba(16,24,40,.05),0 2px 6px rgba(16,24,40,.05);
   --sombraPanel:0 10px 28px rgba(16,24,40,.16);
 }
@@ -26,6 +27,7 @@ html[data-tema="oscuro"]{
   --amaF:#332a11; --amaT:#f3cf86; --amaP:#cf9a22;
   --verF:#11301f; --verT:#8bdda4; --verP:#2fab5d;
   --grisF:#1f242e; --grisT:#99a2b0; --grisP:#59616f;
+  --morF:#2b2040; --morT:#d6b8ff; --morP:#9a68e2;
   --sombra:0 1px 2px rgba(0,0,0,.35);
   --sombraPanel:0 10px 28px rgba(0,0,0,.45); --panelBorde:#2b3346;
 }
@@ -152,6 +154,7 @@ select{padding-right:40px;background-repeat:no-repeat;background-position:right 
 .lin.sRojo{background:var(--rojoF);box-shadow:inset 3px 0 0 var(--rojoP)}
 .lin.sAmarillo{background:var(--amaF);box-shadow:inset 3px 0 0 var(--amaP)}
 .lin.sGris{opacity:.65}
+.lin.sMorado{background:var(--morF);box-shadow:inset 3px 0 0 var(--morP)}
 .ini{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;
   justify-content:center;font-size:14px;font-weight:650;letter-spacing:.3px;
   background:var(--realce2);color:var(--suave)}
@@ -159,6 +162,7 @@ select{padding-right:40px;background-repeat:no-repeat;background-position:right 
 .ini.amarillo{background:var(--tarjeta);color:var(--amaT);box-shadow:inset 0 0 0 2px var(--amaP)}
 .ini.verde{background:var(--verF);color:var(--verT)}
 .ini.gris{background:var(--grisF);color:var(--grisT)}
+.ini.morado{background:var(--morF);color:var(--morT)}
 @keyframes late{
   0%,100%{box-shadow:inset 0 0 0 2px var(--rojoP),0 0 0 0 rgba(212,43,43,.42)}
   70%{box-shadow:inset 0 0 0 2px var(--rojoP),0 0 0 9px rgba(212,43,43,0)}}
@@ -187,6 +191,7 @@ select{padding-right:40px;background-repeat:no-repeat;background-position:right 
 .pild.amarillo{background:var(--amaF);color:var(--amaT)}
 .pild.rojo{background:var(--rojoF);color:var(--rojoT)}
 .pild.gris{background:var(--grisF);color:var(--grisT)}
+.pild.morado{background:var(--morF);color:var(--morT)}
 .dato{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:13px;
   margin:7px 0;font-size:15px;background:var(--realce)}
 .dato b{font-weight:550}
@@ -264,7 +269,7 @@ var alumnos = [], miFicha = null, unido = false;
 var filtro = 'todos', busca = '', fichaDe = null;
 var conectado = true, ultimaAlerta = '';
 var audifonos = false, llamada = false;
-var relojes = [], qrNodo = null, qrDe = '', confirmaSalir = false;
+var relojes = [], qrNodo = null, qrDe = '', confirmaSalir = false, avisoLista = '';
 var confirmaFin = false, nombreElegido = '', yaDetuve = false;
 
 function $(i){ return document.getElementById(i); }
@@ -341,35 +346,110 @@ if (window.matchMedia) {
 /* ---------- seguimiento de la sala ---------- */
 function pararRelojes(){ relojes.forEach(clearInterval); relojes = []; }
 
+/*
+ * Quien pide que, y cada cuanto.
+ *
+ * Antes todos los celulares -profesor y alumnos por igual- se descargaban la
+ * sala entera cada 4 segundos y la lista completa de alumnos cada 2,5. Con 40
+ * alumnos eso son 40 copias de las 40 fichas por segundo: el gasto crece al
+ * cuadrado y un examen de dos horas se comia 1,5 GB.
+ *
+ * Un alumno no necesita saber nada de los demas. Le basta su propia ficha (para
+ * saber si lo liberaron) y el estado de la sala (para saber si termino). Eso es
+ * medio kilobyte, no once.
+ *
+ * El profesor si necesita a todos, pero es uno solo.
+ */
 function mirarSala(code){
   pararRelojes();
   sala = code;
-  function leerSala(){
-    pedir('GET', 'salas/' + code).then(function(v){
-      conectado = true; salaDoc = v; pintar();
-    }, function(){ conectado = false; pintar(); });
+  var ultimoEstado = null;
+
+  function repartir(v){
+    var arr = [];
+    if (v && typeof v === 'object') {
+      Object.keys(v).forEach(function(k){
+        var a = v[k] || {}; a.id = k; arr.push(a);
+      });
+    }
+    alumnos = arr;
+    var mia = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === yo) mia = arr[i];
+    if (mia) miFicha = mia;
+    else if (!unido) miFicha = null;
   }
-  function leerAlumnos(){
-    pedir('GET', 'salas/' + code + '/alumnos').then(function(v){
+
+  // La sala completa: trae la lista del ramo, la hora de inicio y la duracion.
+  // Son datos que casi nunca cambian, asi que se piden al entrar y cuando la
+  // sala cambia de estado, no cada cuatro segundos.
+  function leerSalaEntera(){
+    pedir('GET', 'salas/' + code).then(function(v){
       conectado = true;
-      alumnos = [];
-      if (v && typeof v === 'object') {
-        Object.keys(v).forEach(function(k){
-          var a = v[k] || {}; a.id = k; alumnos.push(a);
-        });
+      salaDoc = v || null;
+      if (salaDoc) {
+        ultimoEstado = salaDoc.estado;
+        repartir(salaDoc.alumnos);
       }
-      var mia = null;
-      for (var i = 0; i < alumnos.length; i++) if (alumnos[i].id === yo) mia = alumnos[i];
-      if (mia) miFicha = mia;
-      else if (!unido) miFicha = null;
       avisarAlProfesor();
       pintar();
     }, function(){ conectado = false; pintar(); });
   }
-  leerSala(); leerAlumnos();
-  relojes.push(setInterval(leerSala, 4000));
-  relojes.push(setInterval(leerAlumnos, 2500));
+
+  // El latido barato: una palabra, "espera", "curso" o "fin".
+  function mirarEstado(){
+    pedir('GET', 'salas/' + code + '/estado').then(function(v){
+      conectado = true;
+      if (salaDoc && typeof v === 'string') salaDoc.estado = v;
+      if (v !== ultimoEstado) {
+        ultimoEstado = v;
+        leerSalaEntera();   // cambio de verdad: ahora si vale traer el resto
+      }
+      pintar();
+    }, function(){ conectado = false; pintar(); });
+  }
+
+  // Solo para el profesor: las fichas de todos.
+  function leerAlumnos(){
+    pedir('GET', 'salas/' + code + '/alumnos').then(function(v){
+      conectado = true;
+      repartir(v);
+      avisarAlProfesor();
+      pintar();
+    }, function(){ conectado = false; pintar(); });
+  }
+
+  // Solo para el alumno que ya entro: su propia ficha y nada mas.
+  function leerMiFicha(){
+    pedir('GET', 'salas/' + code + '/alumnos/' + yo).then(function(v){
+      conectado = true;
+      if (v && typeof v === 'object') {
+        v.id = yo; miFicha = v; alumnos = [v];
+      }
+      pintar();
+    }, function(){ conectado = false; pintar(); });
+  }
+
+  leerSalaEntera();
+  relojes.push(setInterval(mirarEstado, 4000));
   relojes.push(setInterval(pintar, 1000));
+
+  if (rol === 'profesor') {
+    relojes.push(setInterval(leerAlumnos, 2500));
+  } else {
+    var tic = 0;
+    relojes.push(setInterval(function(){
+      tic++;
+      if (unido && yo) {
+        // Ya entro: su ficha es medio kilobyte, se puede pedir seguido para que
+        // la pantalla reaccione rapido cuando el profesor lo libere.
+        leerMiFicha();
+      } else if (tic % 2 === 0) {
+        // Eligiendo nombre: necesita la lista del ramo y ver quien ya entro,
+        // pero eso no cambia tan rapido. Cada 8 segundos basta.
+        leerSalaEntera();
+      }
+    }, 4000));
+  }
 }
 
 /* ---------- colores ---------- */
@@ -379,19 +459,23 @@ function enAlerta(a){
   return !!a.rojo && (a.hora || 0) > (a.visto || 0);
 }
 function estado(a){
+  // La salida por emergencia tambien libera el celular, pero el profesor
+  // necesita distinguirla de una entrega normal: va en morado.
+  if (a.liberado && a.emergencia) return 'morado';
   if (a.liberado) return 'gris';
   if (enAlerta(a)) return 'rojo';
   if (Date.now() - (a.latido || 0) > 30000) return 'amarillo';
   return 'verde';
 }
 function porque(a){
+  if (a.liberado && a.emergencia) return 'Liberado por emergencia';
   if (a.liberado) return a.termino ? 'Entregó' : 'Liberado';
   if (enAlerta(a)) return a.motivo || 'alerta';
   if (estado(a) === 'amarillo') return 'Sin señal';
   return a.termino ? 'Terminó, falta confirmar' : 'Todo bien';
 }
 function ordenados(){
-  var peso = { rojo:0, amarillo:1, verde:2, gris:3 };
+  var peso = { rojo:0, amarillo:1, verde:2, morado:3, gris:4 };
   return alumnos.slice().sort(function(x, y){
     var d = peso[estado(x)] - peso[estado(y)];
     if (d) return d;
@@ -489,10 +573,31 @@ function agregarNombre(){
 function subirLista(input){
   var f = input.files && input.files[0];
   if (!f || !salaDoc) return;
-  f.text().then(function(t){
+  avisoLista = 'Leyendo ' + f.name + '…'; pintar();
+  // Un .txt o .csv con un nombre por linea. Si viene con comas o punto y coma,
+  // se toma la primera columna.
+  var leer = f.text ? f.text() : new Promise(function(ok, mal){
+    var r = new FileReader();
+    r.onload = function(){ ok(String(r.result || '')); };
+    r.onerror = function(){ mal(r.error); };
+    r.readAsText(f);
+  });
+  leer.then(function(t){
     var nombres = t.split(/\r?\n/).map(function(l){ return l.split(/[,;\t]/)[0].trim(); })
-      .filter(function(n){ return n && !/^(nombre|alumno|estudiante)s?$/i.test(n); }).slice(0, 400);
-    if (nombres.length) { salaDoc.nombres = nombres; pedir('PATCH', 'salas/' + sala, { nombres:nombres }); }
+      .filter(function(n){ return n && n.length <= 80
+        && !/^(nombre|alumno|estudiante)s?$/i.test(n); }).slice(0, 400);
+    if (!nombres.length) {
+      avisoLista = 'No encontré nombres en ese archivo. Debe ser .txt o .csv, un nombre por línea.';
+    } else {
+      salaDoc.nombres = nombres;
+      pedir('PATCH', 'salas/' + sala, { nombres:nombres });
+      avisoLista = 'Lista cargada: ' + nombres.length
+        + (nombres.length === 1 ? ' nombre.' : ' nombres.');
+    }
+    pintar();
+  }, function(){
+    avisoLista = 'No pude leer ese archivo.';
+    pintar();
   });
   input.value = '';
 }
@@ -534,7 +639,8 @@ function termine(){
 }
 function emergencia(){
   if (!miFicha) return;
-  var cambio = { rojo:true, motivo:'salió por emergencia', hora:Date.now(), liberado:true };
+  var cambio = { rojo:true, motivo:'salió por emergencia', hora:Date.now(),
+                 liberado:true, emergencia:true };
   Object.assign(miFicha, cambio);
   pedir('PATCH', 'salas/' + sala + '/alumnos/' + yo, cambio);
   try { N.detenerVigilancia(); } catch(e){}
@@ -716,7 +822,7 @@ function pintarProfesor(){
   }
   var enCurso = salaDoc.estado === 'curso';
   var falta = restante();
-  var cuenta = { rojo:0, amarillo:0, verde:0, gris:0 };
+  var cuenta = { rojo:0, amarillo:0, verde:0, morado:0, gris:0 };
   alumnos.forEach(function(a){ cuenta[estado(a)]++; });
 
   var dentro = {};
@@ -751,7 +857,7 @@ function pintarProfesor(){
     + tile('cRojo', cuenta.rojo, 'Alertas', cuenta.rojo > 0)
     + tile('cAma', cuenta.amarillo, 'Sin señal')
     + tile('cVer', cuenta.verde, 'Bien')
-    + tile('cGris', cuenta.gris, 'Salieron') + '</div>';
+    + tile('cGris', cuenta.gris + cuenta.morado, 'Salieron') + '</div>';
   if (!enCurso) {
     h += '<div class="fila"><span style="font-size:15px;flex:1">Duración</span>'
       + '<input id="campoDuracion" type="number" min="1" max="600" value="' + (salaDoc.duracion || 90)
@@ -782,6 +888,7 @@ function pintarProfesor(){
       var e = estado(a);
       var clase = 's' + e.charAt(0).toUpperCase() + e.slice(1);
       var tono = e === 'rojo' ? 'var(--rojoT)' : e === 'amarillo' ? 'var(--amaT)'
+               : e === 'morado' ? 'var(--morT)'
                : e === 'gris' ? 'var(--grisT)' : 'var(--suave)';
       var acc = (e === 'rojo')
         ? '<button class="mini" data-ac="revisado" data-id="' + esc(a.id) + '">Revisado</button>'
@@ -804,13 +911,16 @@ function pintarProfesor(){
 
   /* lista del curso */
   h += '<div class="t"><h2>Lista del curso</h2>'
-    + '<div class="fila"><input type="file" id="archivoLista" accept=".txt,.csv"></div>'
+    + '<div class="fila"><input type="file" id="archivoLista" accept=".txt,.csv,text/plain,text/csv"></div>'
+    + (avisoLista ? '<p class="centro"><small>' + esc(avisoLista) + '</small></p>' : '')
     + '<p><small>Un nombre por línea, en .txt o .csv.</small></p>'
     + '<hr>'
     + '<div class="fila"><input id="campoAlumno" placeholder="Añadir un alumno"></div>'
     + '<button class="an" data-ac="agregar">' + ico('mas') + 'Añadir</button></div>'
     + '<div class="t centro"><button class="pl' + (confirmaSalir ? ' peligro' : '') + '" data-ac="salirSala">'
-    + ico('salir') + (confirmaSalir ? 'Toca otra vez para salir' : 'Salir de la sala') + '</button></div>';
+    + ico('salir') + (confirmaSalir
+        ? 'Toca otra vez: salir termina la prueba para todos'
+        : 'Salir de la sala') + '</button></div>';
 
   app.innerHTML = h;
   dibujarQr();
@@ -901,15 +1011,18 @@ function pintarAlumno(){
   // El profesor libera uno por uno desde su lista, y esa lista puede ir
   // atrasada. Si la sala entera termino, el alumno queda libre igual.
   var salaTermino = !!(salaDoc && salaDoc.estado === 'fin');
+  var porEmergencia = !!(miFicha && miFicha.liberado && miFicha.emergencia);
   if ((miFicha && miFicha.liberado) || (salaTermino && (miFicha || unido))) {
     if (!yaDetuve) { yaDetuve = true; try { if (N) N.detenerVigilancia(); } catch(e){} }
     app.innerHTML = '<div class="bar"><span class="marca"><span class="sello">' + ico('escudo')
       + '</span>Sala Segura</span></div>'
       + '<div class="t centro"><div class="aro ok">' + ico('visto') + '</div>'
-      + '<h1>Celular liberado</h1>'
-      + '<p><span class="pild verde"><i></i>'
+      + '<h1>' + (porEmergencia ? 'Saliste por emergencia' : 'Celular liberado') + '</h1>'
+      + '<p><span class="pild ' + (porEmergencia ? 'morado' : 'verde') + '"><i></i>'
       + esc((miFicha && miFicha.nombre) || leerAjuste('nombre','')) + '</span></p>'
-      + (salaTermino ? '<p><small>El profesor terminó la prueba.</small></p>' : '')
+      + (porEmergencia
+          ? '<p><small>El profesor lo ve marcado como salida por emergencia.</small></p>'
+          : salaTermino ? '<p><small>El profesor terminó la prueba.</small></p>' : '')
       + '<button class="an" data-ac="inicio">Volver al inicio</button></div>';
     return;
   }
@@ -948,6 +1061,7 @@ function irInicio(){
   rol = null; sala = null; salaDoc = null; miFicha = null; alumnos = [];
   unido = false; fichaDe = null; filtro = 'todos'; busca = '';
   qrDe = ''; qrNodo = null; confirmaSalir = false; confirmaFin = false;
+  avisoLista = '';
   nombreElegido = ''; yaDetuve = false;
   verAjustes = false; verConexion = false;
   guardarAjuste('rol',''); guardarAjuste('sala','');
@@ -999,6 +1113,11 @@ var acciones = {
       setTimeout(function(){ if (confirmaSalir) { confirmaSalir = false; pintar(); } }, 4000);
       return;
     }
+    confirmaSalir = false;
+    // Si el profesor se va, nadie queda para liberar a los alumnos: sus
+    // celulares seguirian vigilados sin que nadie mire. Salir termina la
+    // prueba para todos, igual que el boton de Terminar.
+    if (rol === 'profesor' && sala) terminarTodos();
     irInicio();
   }
 };
