@@ -90,12 +90,12 @@ button:disabled{background:var(--realce);color:var(--suave);border-color:transpa
 .opcion .fle{width:18px;height:18px;flex:none;color:var(--tenue)}
 
 /* ---------- campos ---------- */
-input,select{font:inherit;color:var(--texto);background:var(--tarjeta);border:1px solid var(--borde);
+input,select,textarea{font:inherit;color:var(--texto);background:var(--tarjeta);border:1px solid var(--borde);
   border-radius:13px;padding:13px;width:100%;min-height:50px;appearance:none}
-input:focus,select:focus{outline:0;border-color:var(--acento);
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acento);
   box-shadow:0 0 0 3px var(--acentoSuave)}
-input::placeholder{color:var(--tenue);opacity:1}
-input[type=file]{padding:11px;font-size:14px;background:var(--realce);border-style:dashed}
+input::placeholder,textarea::placeholder{color:var(--tenue);opacity:1}
+textarea{resize:vertical;line-height:1.5;min-height:96px}
 input[type=number]{text-align:center}
 select{padding-right:40px;background-repeat:no-repeat;background-position:right 13px center;
   background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23828a98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
@@ -565,44 +565,45 @@ function revisado(id){
   if (a) a.visto = hasta;
   pedir('PATCH', 'salas/' + sala + '/alumnos/' + id, { visto:hasta });
 }
+/*
+ * Acepta un nombre o la lista entera pegada de golpe: separa por lineas, y si
+ * una linea trae comas o punto y coma (una fila de planilla), se queda con la
+ * primera columna. Salta encabezados y repetidos.
+ *
+ * Esto reemplaza al boton de subir archivo, que se colgaba leyendo el .txt
+ * dentro del WebView. Pegar la lista funciona igual de bien y no depende de
+ * que el celular sepa abrir el archivo.
+ */
 function agregarNombre(){
   var e = $('campoAlumno'); if (!e || !salaDoc) return;
-  var n = e.value.trim(); if (!n) return;
-  var l = (salaDoc.nombres || []).slice(); l.push(n);
+  var crudo = String(e.value || '');
+  if (!crudo.trim()) { avisoLista = 'Escribe o pega al menos un nombre.'; pintar(); return; }
+
+  var l = (salaDoc.nombres || []).slice();
+  var yaEstan = {};
+  l.forEach(function(x){ yaEstan[sinTildes(x)] = 1; });
+
+  var nuevos = 0, repes = 0;
+  crudo.split(/\r?\n/).forEach(function(linea){
+    var nom = linea.split(/[,;\t]/)[0].trim().replace(/\s+/g, ' ');
+    if (!nom || nom.length > 80) return;
+    if (/^(nombre|alumno|estudiante|apellido)s?$/i.test(nom)) return;   // encabezado
+    var clave = sinTildes(nom);
+    if (yaEstan[clave]) { repes++; return; }
+    if (l.length >= 400) return;
+    yaEstan[clave] = 1; l.push(nom); nuevos++;
+  });
+
+  if (!nuevos) {
+    avisoLista = repes ? 'Ya estaban todos en la lista.' : 'No encontré ningún nombre.';
+    pintar(); return;
+  }
   e.value = '';
   salaDoc.nombres = l;
   pedir('PATCH', 'salas/' + sala, { nombres:l });
-}
-function subirLista(input){
-  var f = input.files && input.files[0];
-  if (!f || !salaDoc) return;
-  avisoLista = 'Leyendo ' + f.name + '…'; pintar();
-  // Un .txt o .csv con un nombre por linea. Si viene con comas o punto y coma,
-  // se toma la primera columna.
-  var leer = f.text ? f.text() : new Promise(function(ok, mal){
-    var r = new FileReader();
-    r.onload = function(){ ok(String(r.result || '')); };
-    r.onerror = function(){ mal(r.error); };
-    r.readAsText(f);
-  });
-  leer.then(function(t){
-    var nombres = t.split(/\r?\n/).map(function(l){ return l.split(/[,;\t]/)[0].trim(); })
-      .filter(function(n){ return n && n.length <= 80
-        && !/^(nombre|alumno|estudiante)s?$/i.test(n); }).slice(0, 400);
-    if (!nombres.length) {
-      avisoLista = 'No encontré nombres en ese archivo. Debe ser .txt o .csv, un nombre por línea.';
-    } else {
-      salaDoc.nombres = nombres;
-      pedir('PATCH', 'salas/' + sala, { nombres:nombres });
-      avisoLista = 'Lista cargada: ' + nombres.length
-        + (nombres.length === 1 ? ' nombre.' : ' nombres.');
-    }
-    pintar();
-  }, function(){
-    avisoLista = 'No pude leer ese archivo.';
-    pintar();
-  });
-  input.value = '';
+  avisoLista = 'Añadidos ' + nuevos + (nuevos === 1 ? ' nombre' : ' nombres')
+    + (repes ? ', ' + repes + ' ya estaban' : '') + '.';
+  pintar();
 }
 
 /* ---------- acciones del alumno ---------- */
@@ -655,7 +656,10 @@ function conservar(fn){
   var act = document.activeElement, foco = act && act.id ? act.id : null;
   var pos = foco && act.selectionStart != null ? act.selectionStart : null;
   var vals = {};
-  Array.prototype.forEach.call(document.querySelectorAll('input[id]'), function(e){ vals[e.id] = e.value; });
+  // Tambien las cajas de varias lineas: la pantalla se repinta cada segundo y
+  // sin esto se borraria lo que el profesor esta escribiendo.
+  Array.prototype.forEach.call(document.querySelectorAll('input[id], textarea[id]'),
+    function(e){ vals[e.id] = e.value; });
   fn();
   Object.keys(vals).forEach(function(id){ var e = $(id); if (e && e.value !== vals[id]) e.value = vals[id]; });
   if (foco) { var f = $(foco); if (f) { try { f.focus(); if (pos != null) f.setSelectionRange(pos, pos); } catch(e){} } }
@@ -916,12 +920,15 @@ function pintarProfesor(){
 
   /* lista del curso */
   h += '<div class="t"><h2>Lista del curso</h2>'
-    + '<div class="fila"><input type="file" id="archivoLista" accept=".txt,.csv,text/plain,text/csv"></div>'
+    + '<p><small>Un nombre por línea. Puedes pegar la lista entera de una vez.</small></p>'
+    + '<div class="fila"><textarea id="campoAlumno" rows="4" '
+    + 'placeholder="Ana Torres&#10;Beto Lagos&#10;Caro Díaz"></textarea></div>'
     + (avisoLista ? '<p class="centro"><small>' + esc(avisoLista) + '</small></p>' : '')
-    + '<p><small>Un nombre por línea, en .txt o .csv.</small></p>'
-    + '<hr>'
-    + '<div class="fila"><input id="campoAlumno" placeholder="Nombre y apellido"></div>'
-    + '<button class="an" data-ac="agregar">' + ico('mas') + 'Añadir alumnos faltantes</button></div>'
+    + '<button class="an" data-ac="agregar">' + ico('mas') + 'Añadir alumnos faltantes</button>'
+    + ((salaDoc.nombres || []).length
+        ? '<p class="centro"><small>' + (salaDoc.nombres || []).length
+          + ' en la lista del ramo.</small></p>' : '')
+    + '</div>'
     + '<div class="t centro"><button class="pl' + (confirmaSalir ? ' peligro' : '') + '" data-ac="salirSala">'
     + ico('salir') + (confirmaSalir
         ? 'Toca otra vez: salir termina la prueba para todos'
@@ -1135,7 +1142,6 @@ app.addEventListener('click', function(ev){
 });
 app.addEventListener('change', function(ev){
   if (!ev.target) return;
-  if (ev.target.id === 'archivoLista') subirLista(ev.target);
   // El desplegable se recuerda aparte: la pantalla se repinta cada segundo y
   // conservar() solo guarda los input, no los select.
   if (ev.target.id === 'campoDeLista') { nombreElegido = ev.target.value; pintar(); }
