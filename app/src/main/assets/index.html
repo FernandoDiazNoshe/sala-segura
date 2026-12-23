@@ -139,7 +139,7 @@ select{padding-right:40px;background-repeat:no-repeat;background-position:right 
 .st.cero b{color:var(--suave)}
 .st.vivo2 span{color:var(--rojoT)}
 .cRojo b{color:var(--rojoT)} .cAma b{color:var(--amaT)}
-.cVer b{color:var(--verT)} .cGris b{color:var(--grisT)}
+.cVer b{color:var(--verT)} .cGris b{color:var(--grisT)} .cMor b{color:var(--morT)}
 
 /* ---------- filtros ---------- */
 .seg{display:flex;gap:4px;background:var(--realce);border-radius:13px;padding:4px;margin:0 0 10px}
@@ -475,7 +475,10 @@ function porque(a){
   return a.termino ? 'Terminó, falta confirmar' : 'Todo bien';
 }
 function ordenados(){
-  var peso = { rojo:0, amarillo:1, verde:2, morado:3, gris:4 };
+  // La emergencia va arriba, pegada a las alertas: el alumno se levanto y
+  // salio de la sala, y eso el profesor tiene que verlo ya, no al final de la
+  // lista debajo de todos los que estan bien.
+  var peso = { rojo:0, morado:1, amarillo:2, verde:3, gris:4 };
   return alumnos.slice().sort(function(x, y){
     var d = peso[estado(x)] - peso[estado(y)];
     if (d) return d;
@@ -857,7 +860,9 @@ function pintarProfesor(){
     + tile('cRojo', cuenta.rojo, 'Alertas', cuenta.rojo > 0)
     + tile('cAma', cuenta.amarillo, 'Sin señal')
     + tile('cVer', cuenta.verde, 'Bien')
-    + tile('cGris', cuenta.gris + cuenta.morado, 'Salieron') + '</div>';
+    + tile('cGris', cuenta.gris, 'Salieron')
+    + (cuenta.morado ? tile('cMor', cuenta.morado, 'Emergencia', true) : '')
+    + '</div>';
   if (!enCurso) {
     h += '<div class="fila"><span style="font-size:15px;flex:1">Duración</span>'
       + '<input id="campoDuracion" type="number" min="1" max="600" value="' + (salaDoc.duracion || 90)
@@ -915,8 +920,8 @@ function pintarProfesor(){
     + (avisoLista ? '<p class="centro"><small>' + esc(avisoLista) + '</small></p>' : '')
     + '<p><small>Un nombre por línea, en .txt o .csv.</small></p>'
     + '<hr>'
-    + '<div class="fila"><input id="campoAlumno" placeholder="Añadir un alumno"></div>'
-    + '<button class="an" data-ac="agregar">' + ico('mas') + 'Añadir</button></div>'
+    + '<div class="fila"><input id="campoAlumno" placeholder="Nombre y apellido"></div>'
+    + '<button class="an" data-ac="agregar">' + ico('mas') + 'Añadir alumnos faltantes</button></div>'
     + '<div class="t centro"><button class="pl' + (confirmaSalir ? ' peligro' : '') + '" data-ac="salirSala">'
     + ico('salir') + (confirmaSalir
         ? 'Toca otra vez: salir termina la prueba para todos'
